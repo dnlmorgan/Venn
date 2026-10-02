@@ -1,7 +1,85 @@
-# TITLE
-## SubTitle!
+# Venn
+## Different Tastes. One Table.
 
-This file is where you will capture details about your 210 project. 
+Venn is a restaurant decision-making application for groups of friends, classmates, or family members who have trouble agreeing where to eat. Users can maintain a collection of restaurants and create groups whose members have different preferences and constraints, such as preferred cuisines, maximum budget, minimum rating, and dietary requirements.
+
+The application helps groups make decisions by finding restaurants that satisfy the group's shared constraints and identifying how well each restaurant matches the members' preferences. This is useful because choosing a restaurant for a group often requires balancing several people's requirements at once rather than simply finding a restaurant that one person likes.
+
+## User Stories
+
+### Story 1: Add a Restaurant
+
+#### Statement
+
+> As a group member, I want to add a restaurant to the restaurant collection, so that it can be considered when deciding where our group should eat.
+
+#### Success Criteria
+
+* Given an empty restaurant collection, when I add a valid restaurant, then the collection contains that restaurant.
+* Given a restaurant collection containing one restaurant, when I add a different restaurant with a different ID, then the collection contains both restaurants.
+* Given a restaurant with multiple cuisines and dietary options, when I add it to the collection, then all of its information is preserved.
+* Given a restaurant collection containing several restaurants, when I add another valid restaurant, then all previously stored restaurants remain in the collection.
+
+#### Error Criteria
+
+* Given a restaurant collection containing a restaurant with ID "r1", when I add another restaurant with ID "r1", then the operation reports an error and the collection remains unchanged.
+* Given a restaurant with a negative price level or a rating outside the valid rating range, when I attempt to create the restaurant, then the operation reports an error.
+
+### Story 2: View Restaurants
+
+#### Statement
+
+> As a group member, I want to view the restaurants in the collection, so that I can see the options available to our group.
+
+#### Success Criteria
+
+* Given an empty restaurant collection, when I view the restaurants, then I receive an empty collection.
+* Given a restaurant collection containing three restaurants, when I view the restaurants, then I receive exactly those three restaurants.
+* Given a restaurant collection containing multiple restaurants, when I view the restaurants, then each restaurant's information is included.
+* Given a restaurant collection, when I view the restaurants and then modify the returned collection, then the original restaurant collection remains unchanged.
+
+#### Error Criteria
+
+* Given a restaurant collection, when I attempt to create a restaurant collection containing duplicate restaurant IDs, then the operation reports an error.
+
+### Story 3: Update Diner Preferences
+
+#### Statement
+
+> As a group member, I want to update a diner's restaurant preferences, so that restaurant recommendations reflect the group's current needs.
+
+#### Success Criteria
+
+* Given a group containing a diner with a maximum budget of $30, when I change that diner's maximum budget to $25, then the diner's preferences contain a maximum budget of $25.
+* Given a group containing a diner who prefers Japanese cuisine, when I add Korean cuisine to that diner's preferred cuisines, then both Japanese and Korean are included in the diner's preferences.
+* Given a group containing multiple diners, when I update one diner's preferences, then the other diners' preferences remain unchanged.
+* Given a diner with dietary restrictions, when I update their dietary restrictions, then the new restrictions are used by subsequent restaurant-matching operations.
+
+#### Error Criteria
+
+* Given a diner, when I attempt to set their maximum budget to a negative amount, then the operation reports an error and their previous budget remains unchanged.
+* Given a group, when I attempt to update the preferences of a diner who is not a member of the group, then the operation reports an error and the group remains unchanged.
+
+### Story 4: Find Restaurant Matches
+
+#### Statement
+
+> As a group member, I want to find restaurants that match the group's preferences and constraints, so that we can quickly choose a restaurant that works for everyone.
+
+#### Success Criteria
+
+* Given a group whose members have maximum budgets of $25, and a restaurant collection containing restaurants both within and above those budgets, when I find matching restaurants, then restaurants that exceed any member's maximum budget are excluded.
+* Given a group containing a member with a dietary restriction, when I find matching restaurants, then restaurants that do not provide a suitable option for that restriction are excluded.
+* Given a group whose members prefer different cuisines, when I find matching restaurants, then a restaurant is included when it satisfies the group's required constraints and matches at least one member's preferred cuisine.
+* Given a group and restaurant collection containing several matching restaurants, when I find matches, then the results are ordered from highest group compatibility to lowest group compatibility.
+* Given a group and restaurant collection containing no suitable restaurants, when I find matches, then the result is empty.
+* Given a restaurant that satisfies all group constraints and is preferred by every group member, when I find matches, then that restaurant receives the highest possible compatibility score.
+
+#### Error Criteria
+
+* Given an empty group, when I attempt to find restaurant matches, then the operation reports an error because there are no diners whose requirements can be evaluated.
+* Given a group containing a diner with an invalid preference, when I attempt to find restaurant matches, then the operation reports an error rather than producing potentially incorrect recommendations.
+
 
 ### Project Specification
 
