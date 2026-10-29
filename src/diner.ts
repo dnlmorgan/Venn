@@ -8,6 +8,16 @@ export type Diner = {
     dietaryRestrictions: string[];
 };
 
+/**
+ * Creates a diner after validating their details and preferences.
+ * 
+ * @param id Unique diner identifier.
+ * @param name Diner's name.
+ * @param preferredCuisines Cuisines preferred by the diner.
+ * @param maxPriceLevel Maximum acceptable price level, from 1 to 4.
+ * @param dietaryRestrictions Dietary requirements that restaurants must satisfy.
+ * @returns The diner, or an error message if the details or preferences are invalid.
+ */
 export function makeDiner(
     id: string,
     name: string,

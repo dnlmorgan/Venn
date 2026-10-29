@@ -9,6 +9,17 @@ export type Restaurant = {
     dietaryOptions: string[];
 };
 
+/**
+ * Creates a restaurant after validating its details.
+ * 
+ * @param id Unique restaurant identifier.
+ * @param name Restaurant name.
+ * @param cuisines Cuisines offered by the restaurant.
+ * @param priceLevel Price level from 1 to 4.
+ * @param rating Restaurant rating from 0 to 5.
+ * @param dietaryOptions Dietary options supported by the restaurant.
+ * @returns The restaurant, or an error message if its details are invalid.
+ */
 export function makeRestaurant(
     id: string,
     name: string,
@@ -59,6 +70,12 @@ export type RestaurantCollection = {
     restaurants: Restaurant[];
 };
 
+/**
+ * Creates a collection of restaurants with unique IDs.
+ * 
+ * @param restaurants Restaurants to include in the collection.
+ * @returns The collection, or an error message if restaurant IDs are duplicated.
+ */
 export function makeRestaurantCollection(
     restaurants: Restaurant[],
 ): Result<RestaurantCollection, string> {
@@ -71,6 +88,13 @@ export function makeRestaurantCollection(
     });
 }
 
+/**
+ * Adds a restaurant to a collection if its ID is not already present.
+ * 
+ * @param collection Collection to update.
+ * @param restaurant Restaurant to add.
+ * @returns The updated collection, or an error message if the ID already exists.
+ */
 export function addRestaurant(
     collection: RestaurantCollection,
     restaurant: Restaurant,
@@ -84,6 +108,12 @@ export function addRestaurant(
     });
 }
 
+/**
+ * Returns a copy of the restaurants in a collection.
+ * 
+ * @param collection Collection whose restaurants are requested.
+ * @returns A new array containing the collection's restaurants.
+ */
 export function viewRestaurants(
     collection: RestaurantCollection,
 ): Restaurant[] {

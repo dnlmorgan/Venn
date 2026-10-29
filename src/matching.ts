@@ -7,6 +7,14 @@ export type RestaurantMatch = {
     score: number;
 };
 
+/**
+ * Finds restaurants satisfying every diner's budget and dietary requirements,
+ * then ranks them by the proportion of diners whose preferred cuisines they offer.
+ * 
+ * @param group Group whose preferences are used to evaluate restaurants.
+ * @param collection Collection of restaurants to evaluate.
+ * @returns Matches ordered by descending compatibility score, or an error for an empty group.
+ */
 export function findMatches(
     group: Group,
     collection: RestaurantCollection,

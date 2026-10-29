@@ -7,6 +7,14 @@ export type Group = {
     diners: Diner[];
 };
 
+/**
+ * Creates a group with a unique ID for each diner.
+ * 
+ * @param id Unique group identifier.
+ * @param name Group name.
+ * @param diners Diners to include in the group.
+ * @returns The group, or an error message if the group details are invalid.
+ */
 export function makeGroup(
     id: string,
     name: string,
@@ -31,6 +39,16 @@ export function makeGroup(
     });
 }
 
+/**
+ * Replaces one member's preferences while leaving the original group unchanged.
+ * 
+ * @param group Group containing the diner.
+ * @param dinerId ID of the diner whose preferences should be updated.
+ * @param preferredCuisines Cuisines preferred by the diner.
+ * @param maxPriceLevel Maximum acceptable price level, from 1 to 4.
+ * @param dietaryRestrictions Dietary requirements that restaurants must satisfy.
+ * @returns The updated group, or an error message if the diner is absent or the preferences are invalid.
+ */
 export function updateDinerPreferences(
     group: Group,
     dinerId: string,
