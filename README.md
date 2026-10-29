@@ -86,6 +86,41 @@ Based on this feedback, I designed Venn to let groups maintain a collection of r
 * Given an empty group, when I attempt to find restaurant matches, then the operation reports an error because there are no diners whose requirements can be evaluated.
 * Given a group containing a diner with an invalid preference, when I attempt to find restaurant matches, then the operation reports an error rather than producing potentially incorrect recommendations.
 
+### Story 5: Automatically Save Restaurant Collection Changes
+
+#### Statement
+
+> As a group member, I want changes to the restaurant collection to be saved automatically, so that I do not lose restaurant information when Venn shuts down or restarts.
+
+#### Success Criteria
+
+* Given a restaurant collection containing no restaurants, when I successfully add a restaurant, then the updated collection is saved so that it can be restored after a restart.
+* Given a restaurant collection containing multiple restaurants, when I successfully add another restaurant, then the saved collection contains all previously stored restaurants and the newly added restaurant.
+* Given a restaurant collection containing restaurants, when I attempt an invalid operation that does not change the collection, then the previously saved collection remains unchanged.
+* Given a successfully saved restaurant collection, when the application is stopped, then the saved data remains available on disk.
+
+#### Error Criteria
+
+* Given a restaurant collection that has been updated in memory, when saving the updated collection fails because the save file cannot be written, then the operation reports a server error rather than reporting that the change was successfully saved.
+
+### Story 6: Restore Restaurant Collection After Restart
+
+#### Statement
+
+> As a group member, I want Venn to restore my previously saved restaurant collection when it starts, so that I can continue using my restaurant data without entering it again.
+
+#### Success Criteria
+
+* Given a valid saved restaurant collection containing multiple restaurants, when Venn starts, then the collection is restored with the same restaurant IDs, names, cuisines, price levels, ratings, and dietary options.
+* Given a valid saved restaurant collection, when Venn starts and I view the restaurants, then all previously saved restaurants are available.
+* Given that no save file exists when Venn starts for the first time, when the service initializes, then Venn starts with an empty restaurant collection.
+* Given a valid saved restaurant collection, when Venn restores it, then the collection's invariants are preserved.
+
+#### Error Criteria
+
+* Given a save file containing invalid JSON, when Venn starts, then loading reports an error instead of silently accepting the invalid data.
+* Given a save file containing duplicate restaurant IDs or invalid restaurant data, when Venn starts, then loading reports an error instead of restoring a collection that violates the model's invariants.
+
 
 ### Project Specification
 
