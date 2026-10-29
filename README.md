@@ -5,6 +5,12 @@ Venn is a restaurant decision-making application for groups of friends, classmat
 
 The application helps groups make decisions by finding restaurants that satisfy the group's shared constraints and identifying how well each restaurant matches the members' preferences. This is useful because choosing a restaurant for a group often requires balancing several people's requirements at once rather than simply finding a restaurant that one person likes.
 
+## User Interview
+
+I interviewed a classmate who regularly eats out with friends and has experience choosing restaurants for a group. I learned that deciding where to eat can be difficult when people have different cuisine preferences, budgets, and dietary restrictions. Group members may suggest restaurants that work for some people but not everyone, making the decision take longer.
+
+Based on this feedback, I designed Venn to let groups maintain a collection of restaurants and evaluate them against each member's requirements. I included maximum price levels and dietary restrictions as constraints that restaurants must satisfy, while preferred cuisines contribute to a compatibility score. This allows Venn to filter out unsuitable options and rank the remaining restaurants by how well they match the group's preferences.
+
 ## User Stories
 
 ### Story 1: Add a Restaurant
