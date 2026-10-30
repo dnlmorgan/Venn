@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { Restaurant, RestaurantCollection } from "../src/restaurant";
 import { createAppService, startService } from "../src/server/service";
+import { dispatch } from "../src/server/framework/router";
+import { routes } from "../src/server/routes";
 
 describe("persistence", () => {
 	let testDirectory: string;
@@ -109,4 +111,40 @@ describe("persistence", () => {
 
 		await expect(startService(filePath)).rejects.toThrow();
 	});
+    
+    it("persists a restaurant added through the API after a service restart", async () => {
+        testDirectory = await mkdtemp(join(tmpdir(), "venn-test-"));
+        const filePath = join(testDirectory, "restaurants.json");
+
+        // Start the original service.
+        const originalService = await startService(filePath);
+
+        const restaurant = {
+            id: "r1",
+            name: "Sushi Place",
+            cuisines: ["Japanese"],
+            priceLevel: 2,
+            rating: 4.5,
+            dietaryOptions: ["Vegetarian"],
+        };
+
+        // Add the restaurant through the API.
+        const response = await dispatch(
+            routes,
+            originalService,
+            "POST",
+            "/restaurants",
+            restaurant,
+        );
+
+        expect(response.status).to.equal(201);
+
+        // Simulate a server restart by starting a fresh service.
+        const restartedService = await startService(filePath);
+
+        // Check that the restaurant was restored.
+        expect(restartedService.collection.restaurants).to.have.lengthOf(1);
+        expect(restartedService.collection.restaurants[0].id).to.equal("r1");
+        expect(restartedService.collection.restaurants[0].name).to.equal("Sushi Place");
+    });
 });
