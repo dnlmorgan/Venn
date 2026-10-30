@@ -1,7 +1,6 @@
-
 import { describe, expect, it } from "vitest";
-import { makeDiner } from "../src/diner";
-import { makeGroup } from "../src/group";
+import { Diner } from "../src/diner";
+import { Group } from "../src/group";
 import { findMatches } from "../src/matching";
 import {
     Restaurant,
@@ -10,7 +9,7 @@ import {
 
 describe("findMatches", () => {
     it("finds restaurants that satisfy the group's constraints", () => {
-        const diner = makeDiner(
+        const diner = new Diner(
             "d1",
             "Daniel",
             ["Japanese"],
@@ -36,26 +35,14 @@ describe("findMatches", () => {
             ["vegetarian"],
         );
 
-        if (!diner.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const group = makeGroup(
-            "g1",
-            "Friday Dinner",
-            [diner.value],
-        );
+        const group = new Group("g1", "Friday Dinner", [diner]);
 
         const collection = new RestaurantCollection([
             matchingRestaurant,
             expensiveRestaurant,
         ]);
 
-        if (!group.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const result = findMatches(group.value, collection);
+        const result = findMatches(group, collection);
 
         expect(result.ok).toBe(true);
 
@@ -66,7 +53,7 @@ describe("findMatches", () => {
     });
 
     it("excludes restaurants that do not satisfy dietary restrictions", () => {
-        const diner = makeDiner(
+        const diner = new Diner(
             "d1",
             "Daniel",
             ["Japanese"],
@@ -83,23 +70,10 @@ describe("findMatches", () => {
             ["vegetarian"],
         );
 
-        if (!diner.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const group = makeGroup(
-            "g1",
-            "Friday Dinner",
-            [diner.value],
-        );
-
+        const group = new Group("g1", "Friday Dinner", [diner]);
         const collection = new RestaurantCollection([restaurant]);
 
-        if (!group.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const result = findMatches(group.value, collection);
+        const result = findMatches(group, collection);
 
         expect(result.ok).toBe(true);
 
@@ -109,7 +83,7 @@ describe("findMatches", () => {
     });
 
     it("gives a score based on how many diners prefer the restaurant's cuisine", () => {
-        const diner1 = makeDiner(
+        const diner1 = new Diner(
             "d1",
             "Daniel",
             ["Japanese"],
@@ -117,7 +91,7 @@ describe("findMatches", () => {
             [],
         );
 
-        const diner2 = makeDiner(
+        const diner2 = new Diner(
             "d2",
             "Alex",
             ["Korean"],
@@ -125,7 +99,7 @@ describe("findMatches", () => {
             [],
         );
 
-        const diner3 = makeDiner(
+        const diner3 = new Diner(
             "d3",
             "Sarah",
             ["Japanese", "Thai"],
@@ -142,27 +116,15 @@ describe("findMatches", () => {
             [],
         );
 
-        if (!diner1.ok || !diner2.ok || !diner3.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const group = makeGroup(
+        const group = new Group(
             "g1",
             "Friday Dinner",
-            [
-                diner1.value,
-                diner2.value,
-                diner3.value,
-            ],
+            [diner1, diner2, diner3],
         );
 
         const collection = new RestaurantCollection([restaurant]);
 
-        if (!group.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const result = findMatches(group.value, collection);
+        const result = findMatches(group, collection);
 
         expect(result.ok).toBe(true);
 
@@ -172,7 +134,7 @@ describe("findMatches", () => {
     });
 
     it("orders restaurants from highest compatibility to lowest", () => {
-        const diner1 = makeDiner(
+        const diner1 = new Diner(
             "d1",
             "Daniel",
             ["Japanese"],
@@ -180,7 +142,7 @@ describe("findMatches", () => {
             [],
         );
 
-        const diner2 = makeDiner(
+        const diner2 = new Diner(
             "d2",
             "Alex",
             ["Korean"],
@@ -215,17 +177,10 @@ describe("findMatches", () => {
             [],
         );
 
-        if (!diner1.ok || !diner2.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const group = makeGroup(
+        const group = new Group(
             "g1",
             "Friday Dinner",
-            [
-                diner1.value,
-                diner2.value,
-            ],
+            [diner1, diner2],
         );
 
         const collection = new RestaurantCollection([
@@ -234,11 +189,7 @@ describe("findMatches", () => {
             fusionRestaurant,
         ]);
 
-        if (!group.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const result = findMatches(group.value, collection);
+        const result = findMatches(group, collection);
 
         expect(result.ok).toBe(true);
 
@@ -250,7 +201,7 @@ describe("findMatches", () => {
     });
 
     it("returns an empty result when there are no matching restaurants", () => {
-        const diner = makeDiner(
+        const diner = new Diner(
             "d1",
             "Daniel",
             ["Japanese"],
@@ -267,23 +218,10 @@ describe("findMatches", () => {
             [],
         );
 
-        if (!diner.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const group = makeGroup(
-            "g1",
-            "Friday Dinner",
-            [diner.value],
-        );
-
+        const group = new Group("g1", "Friday Dinner", [diner]);
         const collection = new RestaurantCollection([restaurant]);
 
-        if (!group.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const result = findMatches(group.value, collection);
+        const result = findMatches(group, collection);
 
         expect(result.ok).toBe(true);
 
@@ -293,7 +231,7 @@ describe("findMatches", () => {
     });
 
     it("gives a restaurant preferred by everyone the highest possible score", () => {
-        const diner1 = makeDiner(
+        const diner1 = new Diner(
             "d1",
             "Daniel",
             ["Japanese"],
@@ -301,7 +239,7 @@ describe("findMatches", () => {
             [],
         );
 
-        const diner2 = makeDiner(
+        const diner2 = new Diner(
             "d2",
             "Alex",
             ["Japanese", "Korean"],
@@ -318,26 +256,15 @@ describe("findMatches", () => {
             [],
         );
 
-        if (!diner1.ok || !diner2.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const group = makeGroup(
+        const group = new Group(
             "g1",
             "Friday Dinner",
-            [
-                diner1.value,
-                diner2.value,
-            ],
+            [diner1, diner2],
         );
 
         const collection = new RestaurantCollection([restaurant]);
 
-        if (!group.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const result = findMatches(group.value, collection);
+        const result = findMatches(group, collection);
 
         expect(result.ok).toBe(true);
 
@@ -348,19 +275,11 @@ describe("findMatches", () => {
     });
 
     it("rejects an empty group", () => {
-        const group = makeGroup(
-            "g1",
-            "Friday Dinner",
-            [],
-        );
+        const group = new Group("g1", "Friday Dinner", []);
 
         const collection = new RestaurantCollection([]);
 
-        if (!group.ok) {
-            throw new Error("Failed to create test data");
-        }
-
-        const result = findMatches(group.value, collection);
+        const result = findMatches(group, collection);
 
         expect(result.ok).toBe(false);
     });

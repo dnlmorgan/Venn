@@ -1,87 +1,89 @@
 import { describe, expect, it } from "vitest";
-import { makeDiner } from "../src/diner";
+import { Diner } from "../src/diner";
 
-describe("makeDiner", () => {
-	it("creates a valid diner", () => {
-		const result = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese", "Korean"],
-			3,
-			["vegetarian"],
-		);
+describe("Diner", () => {
+    it("creates a valid diner", () => {
+        const diner = new Diner(
+            "d1",
+            "Daniel",
+            ["Japanese", "Korean"],
+            3,
+            ["vegetarian"],
+        );
 
-		expect(result.ok).toBe(true);
+        expect(diner.id).toBe("d1");
+        expect(diner.name).toBe("Daniel");
+        expect(diner.preferredCuisines).toEqual(["Japanese", "Korean"]);
+        expect(diner.maxPriceLevel).toBe(3);
+        expect(diner.dietaryRestrictions).toEqual(["vegetarian"]);
+    });
 
-		if (result.ok) {
-			expect(result.value.id).toBe("d1");
-			expect(result.value.name).toBe("Daniel");
-			expect(result.value.preferredCuisines).toEqual([
-				"Japanese",
-				"Korean",
-			]);
-			expect(result.value.maxPriceLevel).toBe(3);
-			expect(result.value.dietaryRestrictions).toEqual(["vegetarian"]);
-		}
-	});
+    it("rejects an empty ID", () => {
+        expect(() => new Diner("", "Daniel", ["Japanese"], 3, [])).toThrow(
+            "Diner ID cannot be empty.",
+        );
+    });
 
-	it("rejects an empty ID", () => {
-		const result = makeDiner(
-			"",
-			"Daniel",
-			["Japanese"],
-			3,
-			[],
-		);
+    it("rejects an empty name", () => {
+        expect(() => new Diner("d1", "", ["Japanese"], 3, [])).toThrow(
+            "Diner name cannot be empty.",
+        );
+    });
 
-		expect(result.ok).toBe(false);
-	});
+    it("rejects an invalid maximum price level", () => {
+        expect(() => new Diner("d1", "Daniel", ["Japanese"], 5, [])).toThrow(
+            "Max price level must be between 1 and 4.",
+        );
+    });
 
-	it("rejects an empty name", () => {
-		const result = makeDiner(
-			"d1",
-			"",
-			["Japanese"],
-			3,
-			[],
-		);
+    it("rejects duplicate preferred cuisines", () => {
+        expect(
+            () =>
+                new Diner(
+                    "d1",
+                    "Daniel",
+                    ["Japanese", "Japanese"],
+                    3,
+                    [],
+                ),
+        ).toThrow("Diner cannot have duplicate preferred cuisines.");
+    });
 
-		expect(result.ok).toBe(false);
-	});
+    it("rejects duplicate dietary restrictions", () => {
+        expect(
+            () =>
+                new Diner(
+                    "d1",
+                    "Daniel",
+                    ["Japanese"],
+                    3,
+                    ["vegetarian", "vegetarian"],
+                ),
+        ).toThrow("Diner cannot have duplicate dietary restrictions.");
+    });
 
-	it("rejects an invalid maximum price level", () => {
-		const result = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			5,
-			[],
-		);
+    it("does not expose its internal arrays", () => {
+        const cuisines = ["Japanese", "Korean"];
+        const restrictions = ["vegetarian"];
 
-		expect(result.ok).toBe(false);
-	});
+        const diner = new Diner(
+            "d1",
+            "Daniel",
+            cuisines,
+            3,
+            restrictions,
+        );
 
-	it("rejects duplicate preferred cuisines", () => {
-		const result = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese", "Japanese"],
-			3,
-			[],
-		);
+        cuisines.push("Italian");
+        restrictions.push("vegan");
 
-		expect(result.ok).toBe(false);
-	});
+        expect(diner.preferredCuisines).toEqual(["Japanese", "Korean"]);
+        expect(diner.dietaryRestrictions).toEqual(["vegetarian"]);
 
-	it("rejects duplicate dietary restrictions", () => {
-		const result = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			3,
-			["vegetarian", "vegetarian"],
-		);
+        diner.preferredCuisines.push("Thai");
+        diner.dietaryRestrictions.push("gluten-free");
 
-		expect(result.ok).toBe(false);
-	});
+        expect(diner.preferredCuisines).toEqual(["Japanese", "Korean"]);
+        expect(diner.dietaryRestrictions).toEqual(["vegetarian"]);
+    });
 });

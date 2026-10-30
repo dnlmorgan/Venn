@@ -1,343 +1,212 @@
 import { describe, expect, it } from "vitest";
-import { makeDiner } from "../src/diner";
-import { makeGroup, updateDinerPreferences } from "../src/group";
+import { Diner } from "../src/diner";
+import { Group } from "../src/group";
 
-describe("makeGroup", () => {
-	const diner1 = makeDiner(
-		"d1",
-		"Daniel",
-		["Japanese"],
-		3,
-		[],
-	);
+describe("Group", () => {
+    const diner1 = new Diner(
+        "d1",
+        "Daniel",
+        ["Japanese"],
+        3,
+        [],
+    );
 
-	const diner2 = makeDiner(
-		"d2",
-		"Alex",
-		["Korean"],
-		2,
-		["vegetarian"],
-	);
+    const diner2 = new Diner(
+        "d2",
+        "Alex",
+        ["Korean"],
+        2,
+        ["vegetarian"],
+    );
 
-	it("creates a valid group", () => {
-		if (!diner1.ok || !diner2.ok) {
-			throw new Error("Failed to create test diners");
-		}
+    it("creates a valid group", () => {
+        const group = new Group(
+            "g1",
+            "Friday Dinner",
+            [diner1, diner2],
+        );
 
-		const result = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner1.value, diner2.value],
-		);
+        expect(group.id).toBe("g1");
+        expect(group.name).toBe("Friday Dinner");
+        expect(group.diners).toHaveLength(2);
+        expect(group.diners[0].id).toBe("d1");
+        expect(group.diners[1].id).toBe("d2");
+    });
 
-		expect(result.ok).toBe(true);
+    it("rejects an empty ID", () => {
+        expect(() => new Group("", "Friday Dinner", [diner1])).toThrow(
+            "Group ID cannot be empty.",
+        );
+    });
 
-		if (result.ok) {
-			expect(result.value.id).toBe("g1");
-			expect(result.value.name).toBe("Friday Dinner");
-			expect(result.value.diners).toHaveLength(2);
-			expect(result.value.diners[0].id).toBe("d1");
-			expect(result.value.diners[1].id).toBe("d2");
-		}
-	});
+    it("rejects an empty name", () => {
+        expect(() => new Group("g1", "", [diner1])).toThrow(
+            "Group name cannot be empty.",
+        );
+    });
 
-	it("rejects an empty ID", () => {
-		if (!diner1.ok) {
-			throw new Error("Failed to create test diner");
-		}
+    it("rejects duplicate diners", () => {
+        expect(
+            () => new Group("g1", "Friday Dinner", [diner1, diner1]),
+        ).toThrow("Group cannot have duplicate diners.");
+    });
 
-		const result = makeGroup(
-			"",
-			"Friday Dinner",
-			[diner1.value],
-		);
+    it("preserves all diners", () => {
+        const group = new Group(
+            "g1",
+            "Friday Dinner",
+            [diner1, diner2],
+        );
 
-		expect(result.ok).toBe(false);
-	});
+        expect(group.diners).toEqual([diner1, diner2]);
+    });
 
-	it("rejects an empty name", () => {
-		if (!diner1.ok) {
-			throw new Error("Failed to create test diner");
-		}
+    it("does not expose its internal diner array", () => {
+        const diners = [diner1, diner2];
+        const group = new Group("g1", "Friday Dinner", diners);
 
-		const result = makeGroup(
-			"g1",
-			"",
-			[diner1.value],
-		);
+        diners.pop();
 
-		expect(result.ok).toBe(false);
-	});
+        expect(group.diners).toHaveLength(2);
 
-	it("rejects duplicate diners", () => {
-		if (!diner1.ok) {
-			throw new Error("Failed to create test diner");
-		}
+        const returnedDiners = group.diners;
+        returnedDiners.pop();
 
-		const result = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner1.value, diner1.value],
-		);
-
-		expect(result.ok).toBe(false);
-	});
-
-	it("preserves all diners", () => {
-		if (!diner1.ok || !diner2.ok) {
-			throw new Error("Failed to create test diners");
-		}
-
-		const result = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner1.value, diner2.value],
-		);
-
-		expect(result.ok).toBe(true);
-
-		if (result.ok) {
-			expect(result.value.diners).toEqual([
-				diner1.value,
-				diner2.value,
-			]);
-		}
-	});
+        expect(group.diners).toHaveLength(2);
+    });
 });
 
-describe("updateDinerPreferences", () => {
-	it("updates a diner's maximum price level", () => {
-		const diner = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			3,
-			[],
-		);
+describe("Group.updateDinerPreferences", () => {
+    it("updates a diner's maximum price level", () => {
+        const diner = new Diner("d1", "Daniel", ["Japanese"], 3, []);
+        const group = new Group("g1", "Friday Dinner", [diner]);
 
-		if (!diner.ok) {
-			throw new Error("Failed to create test diner");
-		}
+        const result = group.updateDinerPreferences(
+            "d1",
+            ["Japanese"],
+            2,
+            [],
+        );
 
-		const group = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner.value],
-		);
+        expect(result.ok).toBe(true);
 
-		if (!group.ok) {
-			throw new Error("Failed to create test group");
-		}
+        if (result.ok) {
+            expect(result.value.diners[0].maxPriceLevel).toBe(2);
+        }
+    });
 
-		const result = updateDinerPreferences(
-			group.value,
-			"d1",
-			["Japanese"],
-			2,
-			[],
-		);
+    it("updates preferred cuisines", () => {
+        const diner = new Diner("d1", "Daniel", ["Japanese"], 3, []);
+        const group = new Group("g1", "Friday Dinner", [diner]);
 
-		expect(result.ok).toBe(true);
+        const result = group.updateDinerPreferences(
+            "d1",
+            ["Japanese", "Korean"],
+            3,
+            [],
+        );
 
-		if (result.ok) {
-			expect(result.value.diners[0].maxPriceLevel).toBe(2);
-		}
-	});
+        expect(result.ok).toBe(true);
 
-	it("updates preferred cuisines", () => {
-		const diner = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			3,
-			[],
-		);
+        if (result.ok) {
+            expect(result.value.diners[0].preferredCuisines).toEqual([
+                "Japanese",
+                "Korean",
+            ]);
+        }
+    });
 
-		if (!diner.ok) {
-			throw new Error("Failed to create test diner");
-		}
+    it("updates dietary restrictions", () => {
+        const diner = new Diner("d1", "Daniel", ["Japanese"], 3, []);
+        const group = new Group("g1", "Friday Dinner", [diner]);
 
-		const group = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner.value],
-		);
+        const result = group.updateDinerPreferences(
+            "d1",
+            ["Japanese"],
+            3,
+            ["vegetarian"],
+        );
 
-		if (!group.ok) {
-			throw new Error("Failed to create test group");
-		}
+        expect(result.ok).toBe(true);
 
-		const result = updateDinerPreferences(
-			group.value,
-			"d1",
-			["Japanese", "Korean"],
-			3,
-			[],
-		);
+        if (result.ok) {
+            expect(result.value.diners[0].dietaryRestrictions).toEqual([
+                "vegetarian",
+            ]);
+        }
+    });
 
-		expect(result.ok).toBe(true);
+    it("does not modify the other diners", () => {
+        const diner1 = new Diner("d1", "Daniel", ["Japanese"], 3, []);
+        const diner2 = new Diner("d2", "Alex", ["Korean"], 2, [
+            "vegetarian",
+        ]);
 
-		if (result.ok) {
-			expect(result.value.diners[0].preferredCuisines).toEqual([
-				"Japanese",
-				"Korean",
-			]);
-		}
-	});
+        const group = new Group("g1", "Friday Dinner", [diner1, diner2]);
 
-	it("updates dietary restrictions", () => {
-		const diner = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			3,
-			[],
-		);
+        const result = group.updateDinerPreferences(
+            "d1",
+            ["Italian"],
+            1,
+            [],
+        );
 
-		if (!diner.ok) {
-			throw new Error("Failed to create test diner");
-		}
+        expect(result.ok).toBe(true);
 
-		const group = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner.value],
-		);
+        if (result.ok) {
+            expect(result.value.diners[1]).toEqual(diner2);
+        }
+    });
 
-		if (!group.ok) {
-			throw new Error("Failed to create test group");
-		}
+    it("rejects an invalid maximum price level", () => {
+        const diner = new Diner("d1", "Daniel", ["Japanese"], 3, []);
+        const group = new Group("g1", "Friday Dinner", [diner]);
 
-		const result = updateDinerPreferences(
-			group.value,
-			"d1",
-			["Japanese"],
-			3,
-			["vegetarian"],
-		);
+        const result = group.updateDinerPreferences(
+            "d1",
+            ["Japanese"],
+            5,
+            [],
+        );
 
-		expect(result.ok).toBe(true);
+        expect(result.ok).toBe(false);
 
-		if (result.ok) {
-			expect(result.value.diners[0].dietaryRestrictions).toEqual([
-				"vegetarian",
-			]);
-		}
-	});
+        // The original group remains unchanged.
+        expect(group.diners[0].maxPriceLevel).toBe(3);
+    });
 
-	it("does not modify the other diners", () => {
-		const diner1 = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			3,
-			[],
-		);
+    it("rejects updating a diner who is not in the group", () => {
+        const diner = new Diner("d1", "Daniel", ["Japanese"], 3, []);
+        const group = new Group("g1", "Friday Dinner", [diner]);
 
-		const diner2 = makeDiner(
-			"d2",
-			"Alex",
-			["Korean"],
-			2,
-			["vegetarian"],
-		);
+        const result = group.updateDinerPreferences(
+            "d999",
+            ["Korean"],
+            2,
+            [],
+        );
 
-		if (!diner1.ok || !diner2.ok) {
-			throw new Error("Failed to create test diners");
-		}
+        expect(result.ok).toBe(false);
+    });
 
-		const group = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner1.value, diner2.value],
-		);
+    it("does not modify the original group when preferences are updated", () => {
+        const diner = new Diner("d1", "Daniel", ["Japanese"], 3, []);
+        const group = new Group("g1", "Friday Dinner", [diner]);
 
-		if (!group.ok) {
-			throw new Error("Failed to create test group");
-		}
+        const result = group.updateDinerPreferences(
+            "d1",
+            ["Italian"],
+            1,
+            [],
+        );
 
-		const result = updateDinerPreferences(
-			group.value,
-			"d1",
-			["Italian"],
-			1,
-			[],
-		);
+        expect(result.ok).toBe(true);
+        expect(group.diners[0].preferredCuisines).toEqual(["Japanese"]);
 
-		expect(result.ok).toBe(true);
-
-		if (result.ok) {
-			expect(result.value.diners[1]).toEqual(diner2.value);
-		}
-	});
-
-	it("rejects an invalid maximum price level", () => {
-		const diner = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			3,
-			[],
-		);
-
-		if (!diner.ok) {
-			throw new Error("Failed to create test diner");
-		}
-
-		const group = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner.value],
-		);
-
-		if (!group.ok) {
-			throw new Error("Failed to create test group");
-		}
-
-		const result = updateDinerPreferences(
-			group.value,
-			"d1",
-			["Japanese"],
-			5,
-			[],
-		);
-
-		expect(result.ok).toBe(false);
-
-		expect(group.value.diners[0].maxPriceLevel).toBe(3);
-	});
-
-	it("rejects updating a diner who is not in the group", () => {
-		const diner = makeDiner(
-			"d1",
-			"Daniel",
-			["Japanese"],
-			3,
-			[],
-		);
-
-		if (!diner.ok) {
-			throw new Error("Failed to create test diner");
-		}
-
-		const group = makeGroup(
-			"g1",
-			"Friday Dinner",
-			[diner.value],
-		);
-
-		if (!group.ok) {
-			throw new Error("Failed to create test group");
-		}
-
-		const result = updateDinerPreferences(
-			group.value,
-			"d999",
-			["Korean"],
-			2,
-			[],
-		);
-
-		expect(result.ok).toBe(false);
-	});
+        if (result.ok) {
+            expect(result.value.diners[0].preferredCuisines).toEqual([
+                "Italian",
+            ]);
+        }
+    });
 });
