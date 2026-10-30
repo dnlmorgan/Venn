@@ -121,6 +121,43 @@ Based on this feedback, I designed Venn to let groups maintain a collection of r
 * Given a save file containing invalid JSON, when Venn starts, then loading reports an error instead of silently accepting the invalid data.
 * Given a save file containing duplicate restaurant IDs or invalid restaurant data, when Venn starts, then loading reports an error instead of restoring a collection that violates the model's invariants.
 
+### Story 7: Create a Dining Group
+
+#### Statement
+
+> As a group member, I want to create a dining group and add its members, so that we can organize everyone's preferences and find restaurants that work for us.
+
+#### Success Criteria
+
+* Given no existing group, when I create a group with a valid name and at least one diner, then the group is created with the supplied members.
+* Given a group being created, when I add multiple diners with different cuisine preferences, budgets, and dietary restrictions, then each diner's information is stored correctly.
+* Given an existing group, when I create another group with a different ID, then both groups remain available.
+* Given a group containing multiple diners, when I view the group, then I can see all its members and their preferences.
+
+#### Error Criteria
+
+* Given a group creation request with an empty name or no diners, when I attempt to create the group, then the operation reports an error and no group is created.
+* Given a group containing a diner with invalid preferences, when I attempt to create the group, then the operation reports an error and no invalid group is created.
+* Given an existing group with a particular ID, when I attempt to create another group with the same ID, then the operation reports an error and the existing group remains unchanged.
+
+### Story 8: Remove a Restaurant
+
+#### Statement
+
+> As a group member, I want to remove a restaurant from the restaurant collection, so that outdated or unavailable restaurants are no longer considered when finding matches.
+
+#### Success Criteria
+
+* Given a restaurant collection containing multiple restaurants, when I remove a restaurant by its ID, then that restaurant is no longer in the collection.
+* Given a restaurant collection containing multiple restaurants, when I remove one restaurant, then all other restaurants remain unchanged.
+* Given a restaurant collection containing a restaurant, when I remove that restaurant, then subsequent restaurant-matching operations no longer consider it.
+* Given a restaurant collection containing multiple restaurants, when I view the collection after removing a restaurant, then only the remaining restaurants are returned.
+
+#### Error Criteria
+
+* Given a restaurant collection that does not contain a particular ID, when I attempt to remove a restaurant with that ID, then the operation reports an error and the collection remains unchanged.
+* Given a restaurant collection, when I attempt to remove a restaurant using an invalid or empty ID, then the operation reports an error and the collection remains unchanged.
+
 
 ### Project Specification
 
