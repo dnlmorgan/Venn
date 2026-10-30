@@ -1,0 +1,67 @@
+
+# Venn API
+
+### GET /health
+
+Checks whether the service is running.
+
+* Parameters: None.
+* Success: `200` with `{ ok: boolean, service: string }`.
+* Errors: None.
+
+### POST /restaurants
+
+Adds a restaurant to the collection.
+
+* Parameters: None.
+* Body: `{ id: string, name: string, cuisines: string[], priceLevel: number, rating: number, dietaryOptions: string[] }`.
+  * `priceLevel` must be between 1 and 4.
+  * `rating` must be between 0 and 5.
+* Success: `201` with `{ id: string, name: string, cuisines: string[], priceLevel: number, rating: number, dietaryOptions: string[] }`.
+* Errors:
+  * `400` `{ error: string }` when the body has the wrong shape, restaurant data is invalid, or a restaurant with the same ID already exists.
+  * `500` `{ error: string }` when saving the restaurant collection fails.
+
+### GET /restaurants
+
+Returns all restaurants in the collection.
+
+* Parameters: None.
+* Success: `200` with an array of restaurant objects: `{ id: string, name: string, cuisines: string[], priceLevel: number, rating: number, dietaryOptions: string[] }[]`. Returns an empty array if the collection is empty.
+* Errors: None.
+
+### PUT /groups/:groupId/diners/:dinerId/preferences
+
+Updates a diner's preferences within a group.
+
+* Parameters:
+  * `groupId` (path), the group's identifier.
+  * `dinerId` (path), the identifier of the diner whose preferences are being updated.
+* Body:
+  `{ group: { id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }`.
+  * `preferredCuisines` is the diner's updated list of preferred cuisines.
+  * `maxPriceLevel` must be between 1 and 4.
+  * `dietaryRestrictions` is the diner's updated list of dietary restrictions.
+* Success: `200` with the updated group: `{ id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }`.
+* Errors:
+  * `400` `{ error: string }` when the body has the wrong shape, group or diner data is invalid, or the new preferences violate validation rules.
+  * `404` `{ error: string }` when the group ID does not match the supplied group or the diner does not exist in the group.
+  * `500` `{ error: string }` when saving the restaurant collection fails.
+
+### POST /matches
+
+Finds restaurants compatible with all diners in a group and ranks them by cuisine compatibility.
+
+* Parameters: None.
+* Body:
+  `{ group: { id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] } }`.
+* Success: `200` with an array of match objects: `{ restaurant: { id: string, name: string, cuisines: string[], priceLevel: number, rating: number, dietaryOptions: string[] }, score: number }[]`. Matches are ordered by descending compatibility score. The score ranges from 0 to 1.
+* Errors:
+  * `400` `{ error: string }` when the body has the wrong shape, group or diner data is invalid, or the group is empty.
+
+## General Errors
+
+These errors may occur for any endpoint.
+
+* `404` `{ error: "no route matches <METHOD> <PATH>" }` when no route matches the requested HTTP method and path.
+* `500` `{ error: string }` when a route handler throws an unexpected error or rejects.
