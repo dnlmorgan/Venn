@@ -49,6 +49,24 @@ describe("POST /restaurants", () => {
         expect(response.body).to.have.property("error").that.is.a("string");
         expect(service.collection.restaurants).to.have.length(0);
     });
+
+    test("rejects a restaurant with a duplicate ID", async () => {
+    const service = makeService();
+
+    await dispatch(routes, service, "POST", "/restaurants", validRestaurant);
+
+    const response = await dispatch(
+        routes,
+        service,
+        "POST",
+        "/restaurants",
+        { ...validRestaurant, name: "Another Sushi Place" },
+    );
+
+    expect(response.status).to.equal(400);
+    expect(response.body).to.have.property("error").that.is.a("string");
+    expect(service.collection.restaurants).to.have.length(1);
+});
 });
 
 describe("GET /restaurants", () => {

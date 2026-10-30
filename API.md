@@ -62,5 +62,7 @@ Finds restaurants compatible with all diners in a group and ranks them by cuisin
 
 These errors may occur for any endpoint.
 
+* `400` `{ error: "request body is not valid JSON" }` when the request body contains invalid JSON.
 * `404` `{ error: "no route matches <METHOD> <PATH>" }` when no route matches the requested HTTP method and path.
+* `405` `{ error: string }` when the HTTP method is unsupported.
 * `500` `{ error: string }` when a route handler throws an unexpected error or rejects.
