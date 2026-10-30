@@ -27,6 +27,9 @@ function isStringArray(value: unknown): value is string[] {
 
 /**
  * Checks whether saved data has the expected restaurant structure.
+ * 
+ * @param value The value to check.
+ * @returns True if the value is a valid RestaurantData object, false otherwise.
  */
 function isRestaurantData(value: unknown): value is RestaurantData {
 	if (typeof value !== "object" || value === null) {
@@ -62,6 +65,9 @@ function isRestaurantData(value: unknown): value is RestaurantData {
 
 /**
  * Loads the restaurant collection from a JSON file.
+ * 
+ * @param filePath The path to the saved restaurant data.
+ * @returns A Result containing the RestaurantCollection or an error message.
  */
 async function loadCollection(filePath: string): Promise<Result<RestaurantCollection, string>> {
 	const file = await readJsonFile(filePath);
@@ -112,6 +118,10 @@ async function loadCollection(filePath: string): Promise<Result<RestaurantCollec
 
 /**
  * Creates an application service with a restaurant collection and save path.
+ * 
+ * @param collection Initial restaurant collection.
+ * @param filePath Path to save the restaurant collection.
+ * @returns The application service.
  */
 export function createAppService(collection: RestaurantCollection, filePath: string): AppService {
 	const service: AppService = {
@@ -141,6 +151,10 @@ export function createAppService(collection: RestaurantCollection, filePath: str
 /**
  * Builds the service when the server starts.
  * Loads saved restaurants if a file exists.
+ * 
+ * @param filePath Path to the saved restaurant data.
+ * @returns The application service.
+ * @throws Error if loading the saved data fails.
  */
 export async function startService(filePath = "data/restaurants.json"): Promise<AppService> {
 	const loaded = await loadCollection(filePath);

@@ -46,7 +46,6 @@ Updates a diner's preferences within a group.
 * Errors:
   * `400` `{ error: string }` when the body has the wrong shape, group or diner data is invalid, or the new preferences violate validation rules.
   * `404` `{ error: string }` when the group ID does not match the supplied group or the diner does not exist in the group.
-  * `500` `{ error: string }` when saving the restaurant collection fails.
 
 ### POST /matches
 

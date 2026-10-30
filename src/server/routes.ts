@@ -26,6 +26,16 @@ export function getHealth(_request: HttpRequest, service: AppService): HttpRespo
 	return respond(200, { ok: true, service: service.name });
 }
 
+/**
+ * Handles POST /restaurants by validating and adding a restaurant.
+ *
+ * The new restaurant is saved to disk after being added to the collection.
+ *
+ * @param request Incoming request containing restaurant data.
+ * @param service Application service containing the restaurant collection.
+ * @returns A 201 response with the new restaurant, or an error response
+ * if the request is invalid, the restaurant already exists, or saving fails.
+ */
 async function addRestaurant(request: HttpRequest, service: AppService): Promise<HttpResponse> {
 	const body = request.body;
 	
@@ -88,6 +98,13 @@ async function addRestaurant(request: HttpRequest, service: AppService): Promise
 	});
 }
 
+/**
+ * Handles GET /restaurants by returning all restaurants in the collection.
+ *
+ * @param _request Incoming HTTP request.
+ * @param service Application service containing the restaurant collection.
+ * @returns A 200 response containing the restaurant list.
+ */
 function getRestaurants(_request: HttpRequest, service: AppService): HttpResponse {
 	return respond(200, service.collection.restaurants.map((restaurant) => ({
 		id: restaurant.id,
@@ -99,7 +116,19 @@ function getRestaurants(_request: HttpRequest, service: AppService): HttpRespons
 	})));
 }
 
-async function updatePreferences(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+/**
+ * Handles PUT /groups/:groupId/diners/:dinerId/preferences.
+ *
+ * Reconstructs the group from the request body, updates the specified diner's
+ * preferences, and returns the updated group. Groups are not persisted by
+ * the application service.
+ *
+ * @param request Incoming request containing the group and new preferences.
+ * @param service Application service.
+ * @returns A 200 response with the updated group, a 400 response for invalid
+ * data or preferences, or a 404 response if the group or diner is not found.
+ */
+function updatePreferences(request: HttpRequest, service: AppService): HttpResponse {
 	const body = request.body;
 
 	if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -148,12 +177,6 @@ async function updatePreferences(request: HttpRequest, service: AppService): Pro
 		return fail(400, result.error);
 	}
 
-	const saved = await service.save();
-
-	if (!saved.ok) {
-		return fail(500, saved.error);
-	}
-
 	return respond(200, {
 		id: result.value.id,
 		name: result.value.name,
@@ -167,7 +190,14 @@ async function updatePreferences(request: HttpRequest, service: AppService): Pro
 	});
 }
 
-
+/**
+ * Handles POST /matches by finding restaurants compatible with a group.
+ *
+ * @param request Incoming request containing the group.
+ * @param service Application service containing the restaurant collection.
+ * @returns A 200 response containing ranked restaurant matches, or a 400
+ * response if the request or group is invalid.
+ */
 function getMatches(request: HttpRequest, service: AppService): HttpResponse {
 	const body = request.body;
 
@@ -210,6 +240,15 @@ function getMatches(request: HttpRequest, service: AppService): HttpResponse {
 	)
 }
 
+/**
+ * Validates and reconstructs a Group from untrusted request data.
+ *
+ * Each diner is also validated and reconstructed as a Diner instance.
+ *
+ * @param value Unknown value expected to contain group and diner data.
+ * @returns A validated Group instance.
+ * @throws Error if the group or any diner has invalid data.
+ */
 function parseGroup(value: unknown): Group {
 	if (typeof value !== "object" || value === null || Array.isArray(value)) {
 		throw new Error("Invalid group data.");

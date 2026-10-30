@@ -1,11 +1,24 @@
 import { Diner } from "./diner";
 import { err, ok, type Result } from "./result";
 
+/**
+ * Represents a group of diners with their preferences and dietary restrictions.
+ * 
+ * A group stores its members and their preferences, which are used to find compatible restaurants.
+ */
 export class Group {
 	private readonly _id: string;
 	private readonly _name: string;
 	private readonly _diners: Diner[];
 
+    /**
+     * Creates a group after validating its information
+     * 
+     * @param id Unique group identifier.
+     * @param name Group name.
+     * @param diners Diners to include in the group.
+     * @throws Error if the group ID or name is empty, or if there are duplicate diners in the group.
+     */
 	constructor(id: string, name: string, diners: Diner[]) {
 		if (id.trim() === "") {
 			throw new Error("Group ID cannot be empty.");
@@ -22,18 +35,30 @@ export class Group {
 		this._diners = [...diners];
 	}
 
+    /** @returns The group's ID. */
 	get id(): string {
 		return this._id;
 	}
-
+    
+    /** @returns The group's name. */
 	get name(): string {
 		return this._name;
 	}
 
+    /** @returns The diners in the group. */
 	get diners(): Diner[] {
 		return [...this._diners];
 	}
 
+    /**
+     * Creates an updated group with one member's preferences replaced, leaving the original group unchanged.
+     * 
+     * @param dinerId ID of the diner whose preferences should be updated
+     * @param preferredCuisines The diner's updated preferred cuisines
+     * @param maxPriceLevel Maximum acceptable price level, from 1 to 4
+     * @param dietaryRestrictions Dietary requirements that restaurants must satisfy
+     * @returns The updated group, or an error message if the diner is absent or the preferences are invalid
+     */
 	updateDinerPreferences(
 		dinerId: string,
 		preferredCuisines: string[],
