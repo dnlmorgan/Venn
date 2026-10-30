@@ -1,9 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { addRestaurant, makeRestaurant, makeRestaurantCollection, viewRestaurants } from "../src/restaurant";
 
-describe("makeRestaurant", () => {
+import { describe, expect, it } from "vitest";
+import {
+	Restaurant,
+	RestaurantCollection,
+} from "../src/restaurant";
+
+describe("Restaurant", () => {
 	it("creates a valid restaurant", () => {
-		const result = makeRestaurant(
+		const restaurant = new Restaurant(
 			"r1",
 			"Marugame Udon",
 			["Japanese"],
@@ -12,112 +16,140 @@ describe("makeRestaurant", () => {
 			["vegetarian"],
 		);
 
-		expect(result.ok).toBe(true);
-
-		if (result.ok) {
-			expect(result.value.id).toBe("r1");
-			expect(result.value.name).toBe("Marugame Udon");
-			expect(result.value.cuisines).toEqual(["Japanese"]);
-			expect(result.value.priceLevel).toBe(2);
-			expect(result.value.rating).toBe(4.5);
-			expect(result.value.dietaryOptions).toEqual(["vegetarian"]);
-		}
+		expect(restaurant.id).toBe("r1");
+		expect(restaurant.name).toBe("Marugame Udon");
+		expect(restaurant.cuisines).toEqual(["Japanese"]);
+		expect(restaurant.priceLevel).toBe(2);
+		expect(restaurant.rating).toBe(4.5);
+		expect(restaurant.dietaryOptions).toEqual(["vegetarian"]);
 	});
 
 	it("rejects an empty ID", () => {
-		const result = makeRestaurant(
-			"",
-			"Marugame Udon",
-			["Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		expect(result.ok).toBe(false);
+		expect(
+			() =>
+				new Restaurant(
+					"",
+					"Marugame Udon",
+					["Japanese"],
+					2,
+					4.5,
+					["vegetarian"],
+				),
+		).toThrow();
 	});
 
 	it("rejects an empty name", () => {
-		const result = makeRestaurant(
-			"r1",
-			"",
-			["Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		expect(result.ok).toBe(false);
+		expect(
+			() =>
+				new Restaurant(
+					"r1",
+					"",
+					["Japanese"],
+					2,
+					4.5,
+					["vegetarian"],
+				),
+		).toThrow();
 	});
 
 	it("rejects a restaurant with no cuisines", () => {
-		const result = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			[],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		expect(result.ok).toBe(false);
+		expect(
+			() =>
+				new Restaurant(
+					"r1",
+					"Marugame Udon",
+					[],
+					2,
+					4.5,
+					["vegetarian"],
+				),
+		).toThrow();
 	});
 
 	it("rejects duplicate cuisines", () => {
-		const result = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese", "Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		expect(result.ok).toBe(false);
+		expect(
+			() =>
+				new Restaurant(
+					"r1",
+					"Marugame Udon",
+					["Japanese", "Japanese"],
+					2,
+					4.5,
+					["vegetarian"],
+				),
+		).toThrow();
 	});
 
 	it("rejects an invalid price level", () => {
-		const result = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese"],
-			5,
-			4.5,
-			["vegetarian"],
-		);
-
-		expect(result.ok).toBe(false);
+		expect(
+			() =>
+				new Restaurant(
+					"r1",
+					"Marugame Udon",
+					["Japanese"],
+					5,
+					4.5,
+					["vegetarian"],
+				),
+		).toThrow();
 	});
 
 	it("rejects an invalid rating", () => {
-		const result = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese"],
-			2,
-			5.5,
-			["vegetarian"],
-		);
-
-		expect(result.ok).toBe(false);
+		expect(
+			() =>
+				new Restaurant(
+					"r1",
+					"Marugame Udon",
+					["Japanese"],
+					2,
+					5.5,
+					["vegetarian"],
+				),
+		).toThrow();
 	});
 
 	it("rejects duplicate dietary options", () => {
-		const result = makeRestaurant(
+		expect(
+			() =>
+				new Restaurant(
+					"r1",
+					"Marugame Udon",
+					["Japanese"],
+					2,
+					4.5,
+					["vegetarian", "vegetarian"],
+				),
+		).toThrow();
+	});
+
+	it("protects its internal arrays through defensive copying", () => {
+		const cuisines = ["Japanese"];
+		const dietaryOptions = ["vegetarian"];
+
+		const restaurant = new Restaurant(
 			"r1",
 			"Marugame Udon",
-			["Japanese"],
+			cuisines,
 			2,
 			4.5,
-			["vegetarian", "vegetarian"],
+			dietaryOptions,
 		);
 
-		expect(result.ok).toBe(false);
+		cuisines.push("Korean");
+		dietaryOptions.push("vegan");
+
+		expect(restaurant.cuisines).toEqual(["Japanese"]);
+		expect(restaurant.dietaryOptions).toEqual(["vegetarian"]);
+
+		const returnedCuisines = restaurant.cuisines;
+		returnedCuisines.push("Thai");
+
+		expect(restaurant.cuisines).toEqual(["Japanese"]);
 	});
 });
 
-describe("makeRestaurantCollection", () => {
-	const restaurant1 = makeRestaurant(
+describe("RestaurantCollection", () => {
+	const restaurant1 = new Restaurant(
 		"r1",
 		"Marugame Udon",
 		["Japanese"],
@@ -126,7 +158,7 @@ describe("makeRestaurantCollection", () => {
 		["vegetarian"],
 	);
 
-	const restaurant2 = makeRestaurant(
+	const restaurant2 = new Restaurant(
 		"r2",
 		"Seoul House",
 		["Korean"],
@@ -136,242 +168,112 @@ describe("makeRestaurantCollection", () => {
 	);
 
 	it("creates an empty restaurant collection", () => {
-		const result = makeRestaurantCollection([]);
+		const collection = new RestaurantCollection([]);
 
-		expect(result.ok).toBe(true);
-
-		if (result.ok) {
-			expect(result.value.restaurants).toEqual([]);
-		}
+		expect(collection.restaurants).toEqual([]);
 	});
 
 	it("creates a collection containing restaurants", () => {
-		if (!restaurant1.ok || !restaurant2.ok) {
-			throw new Error("Failed to create test restaurants");
-		}
-
-		const result = makeRestaurantCollection([
-			restaurant1.value,
-			restaurant2.value,
+		const collection = new RestaurantCollection([
+			restaurant1,
+			restaurant2,
 		]);
 
-		expect(result.ok).toBe(true);
-
-		if (result.ok) {
-			expect(result.value.restaurants).toEqual([
-				restaurant1.value,
-				restaurant2.value,
-			]);
-		}
+		expect(collection.restaurants).toEqual([
+			restaurant1,
+			restaurant2,
+		]);
 	});
 
 	it("rejects duplicate restaurant IDs", () => {
-		if (!restaurant1.ok) {
-			throw new Error("Failed to create test restaurant");
-		}
-
-		const result = makeRestaurantCollection([
-			restaurant1.value,
-			restaurant1.value,
-		]);
-
-		expect(result.ok).toBe(false);
+		expect(
+			() =>
+				new RestaurantCollection([
+					restaurant1,
+					restaurant1,
+				]),
+		).toThrow();
 	});
-});
 
-describe("addRestaurant", () => {
 	it("adds a restaurant to an empty collection", () => {
-		const restaurant = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
+		const collection = new RestaurantCollection([]);
 
-		if (!restaurant.ok) {
-			throw new Error("Failed to create test restaurant");
-		}
-
-		const collection = makeRestaurantCollection([]);
-
-		if (!collection.ok) {
-			throw new Error("Failed to create test collection");
-		}
-
-		const result = addRestaurant(
-			collection.value,
-			restaurant.value,
-		);
+		const result = collection.addRestaurant(restaurant1);
 
 		expect(result.ok).toBe(true);
-
-		if (result.ok) {
-			expect(result.value.restaurants).toEqual([
-				restaurant.value,
-			]);
-		}
+		expect(collection.restaurants).toEqual([restaurant1]);
 	});
 
 	it("adds a different restaurant to an existing collection", () => {
-		const restaurant1 = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		const restaurant2 = makeRestaurant(
-			"r2",
-			"Seoul House",
-			["Korean"],
-			3,
-			4.2,
-			["vegetarian"],
-		);
-
-		if (!restaurant1.ok || !restaurant2.ok) {
-			throw new Error("Failed to create test restaurants");
-		}
-
-		const collection = makeRestaurantCollection([
-			restaurant1.value,
+		const collection = new RestaurantCollection([
+			restaurant1,
 		]);
 
-		if (!collection.ok) {
-			throw new Error("Failed to create test collection");
-		}
-
-		const result = addRestaurant(
-			collection.value,
-			restaurant2.value,
-		);
+		const result = collection.addRestaurant(restaurant2);
 
 		expect(result.ok).toBe(true);
-
-		if (result.ok) {
-			expect(result.value.restaurants).toEqual([
-				restaurant1.value,
-				restaurant2.value,
-			]);
-		}
+		expect(collection.restaurants).toEqual([
+			restaurant1,
+			restaurant2,
+		]);
 	});
 
 	it("rejects a duplicate restaurant ID", () => {
-		const restaurant = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		if (!restaurant.ok) {
-			throw new Error("Failed to create test restaurant");
-		}
-
-		const collection = makeRestaurantCollection([
-			restaurant.value,
+		const collection = new RestaurantCollection([
+			restaurant1,
 		]);
 
-		if (!collection.ok) {
-			throw new Error("Failed to create test collection");
-		}
-
-		const result = addRestaurant(
-			collection.value,
-			restaurant.value,
-		);
+		const result = collection.addRestaurant(restaurant1);
 
 		expect(result.ok).toBe(false);
-	});
-});
-
-describe("viewRestaurants", () => {
-	it("returns an empty array for an empty collection", () => {
-		const collection = makeRestaurantCollection([]);
-
-		if (!collection.ok) {
-			throw new Error("Failed to create test collection");
-		}
-
-		const result = viewRestaurants(collection.value);
-
-		expect(result).toEqual([]);
+		expect(collection.restaurants).toEqual([restaurant1]);
 	});
 
 	it("returns all restaurants in the collection", () => {
-		const restaurant1 = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		const restaurant2 = makeRestaurant(
-			"r2",
-			"Seoul House",
-			["Korean"],
-			3,
-			4.2,
-			["vegetarian"],
-		);
-
-		if (!restaurant1.ok || !restaurant2.ok) {
-			throw new Error("Failed to create test restaurants");
-		}
-
-		const collection = makeRestaurantCollection([
-			restaurant1.value,
-			restaurant2.value,
+		const collection = new RestaurantCollection([
+			restaurant1,
+			restaurant2,
 		]);
 
-		if (!collection.ok) {
-			throw new Error("Failed to create test collection");
-		}
-
-		const result = viewRestaurants(collection.value);
+		const result = collection.viewRestaurants();
 
 		expect(result).toEqual([
-			restaurant1.value,
-			restaurant2.value,
+			restaurant1,
+			restaurant2,
 		]);
 	});
 
-	it("returns a copy of the restaurant array", () => {
-		const restaurant = makeRestaurant(
-			"r1",
-			"Marugame Udon",
-			["Japanese"],
-			2,
-			4.5,
-			["vegetarian"],
-		);
-
-		if (!restaurant.ok) {
-			throw new Error("Failed to create test restaurant");
-		}
-
-		const collection = makeRestaurantCollection([
-			restaurant.value,
+	it("returns a defensive copy of the restaurant array", () => {
+		const collection = new RestaurantCollection([
+			restaurant1,
 		]);
 
-		if (!collection.ok) {
-			throw new Error("Failed to create test collection");
-		}
-
-		const result = viewRestaurants(collection.value);
+		const result = collection.viewRestaurants();
 
 		result.pop();
 
-		expect(collection.value.restaurants).toEqual([
-			restaurant.value,
+		expect(collection.restaurants).toEqual([
+			restaurant1,
 		]);
+	});
+
+	it("finds restaurants by cuisine", () => {
+		const collection = new RestaurantCollection([
+			restaurant1,
+			restaurant2,
+		]);
+
+		expect(collection.findByCuisine("Japanese")).toEqual([
+			restaurant1,
+		]);
+	});
+
+	it("returns an empty array when no restaurants match a cuisine", () => {
+		const collection = new RestaurantCollection([
+			restaurant1,
+			restaurant2,
+		]);
+
+		expect(collection.findByCuisine("Italian")).toEqual([]);
 	});
 });
