@@ -163,11 +163,14 @@ export function renderGroups(groups: GroupData[]): string {
                     <div class="item-card">
                         <h3>${escapeHtml(group.name)}</h3>
                         <p class="muted">${group.diners.length} diner(s)</p>
-                        <ul>
-                            ${group.diners.map((diner) => `
-                                <li>${escapeHtml(diner.name)}</li>
-                            `).join("")}
-                        </ul>
+
+                        <button
+                            class="primary"
+                            data-action="view-group"
+                            data-id="${escapeHtml(group.id)}"
+                        >
+                            View Details
+                        </button>
                     </div>
                 `).join("")}
             </div>
@@ -235,6 +238,71 @@ export function renderGroups(groups: GroupData[]): string {
                     Create Group
                 </button>
             </form>
+        </section>
+    `;
+}
+
+/**
+ * Renders the details of a dining group and its members.
+ *
+ * @param group - The dining group to display.
+ * @returns HTML markup for the group details page.
+ */
+export function renderGroupDetails(group: GroupData): string {
+    const dinerCards = group.diners.map((diner) => `
+        <div class="item-card">
+            <h3>${escapeHtml(diner.name)}</h3>
+
+            <form
+                data-form="update-diner-preferences"
+                data-group-id="${escapeHtml(group.id)}"
+                data-diner-id="${escapeHtml(diner.id)}"
+            >
+                <label>Preferred Cuisines</label>
+                <input
+                    name="preferredCuisines"
+                    type="text"
+                    value="${escapeHtml(diner.preferredCuisines.join(", "))}"
+                />
+
+                <label>Maximum Price Level (1-4)</label>
+                <input
+                    name="maxPriceLevel"
+                    type="number"
+                    min="1"
+                    max="4"
+                    value="${diner.maxPriceLevel}"
+                    required
+                />
+
+                <label>Dietary Restrictions</label>
+                <input
+                    name="dietaryRestrictions"
+                    type="text"
+                    value="${escapeHtml(diner.dietaryRestrictions.join(", "))}"
+                />
+
+                <button class="primary" type="submit">
+                    Save Preferences
+                </button>
+            </form>
+        </div>
+    `).join("");
+
+    return `
+        <section class="panel">
+            <button data-action="back-to-groups">
+                ← Back to Groups
+            </button>
+
+            <h2>${escapeHtml(group.name)}</h2>
+            <p class="muted">Group ID: ${escapeHtml(group.id)}</p>
+
+            <h3>Group Members (${group.diners.length})</h3>
+
+            <div class="item-list">
+                ${dinerCards}
+            </div>
         </section>
     `;
 }

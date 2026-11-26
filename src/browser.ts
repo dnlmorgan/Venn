@@ -3,13 +3,15 @@ import {
     getRestaurants,
     removeRestaurant,
     getGroups,
+    getGroup,
     createGroup,
+    updateDinerPreferences,
     type RestaurantData,
     type GroupData,
     type DinerData,
 } from "./client/api";
 
-import { renderGroups, renderRestaurants } from "./view/view";
+import { renderGroups, renderRestaurants, renderGroupDetails } from "./view/view";
 
 /**
  * Controls the browser UI and connects the API client to the views.
@@ -257,7 +259,21 @@ class VennApp {
             event.preventDefault();
             void this.handleCreateGroup(form);
         });
-    }
+
+        const viewButtons = this.app.querySelectorAll<HTMLButtonElement>(
+            '[data-action="view-group"]',
+        );
+
+        viewButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const id = button.dataset.id;
+
+                if (id) {
+                    void this.showGroupDetails(id);
+                }
+            });
+        });
+        }
 
     /**
      * Creates a dining group using the submitted form data.
@@ -301,6 +317,90 @@ class VennApp {
 
         await this.showGroups();
         this.showMessage("Dining group created successfully!", "success");
+    }
+
+
+    /**
+     * Loads and displays the details of a dining group.
+     *
+     * @param groupId - The ID of the group to display.
+     */
+    private async showGroupDetails(groupId: string): Promise<void> {
+        this.app.innerHTML = "<p>Loading group details...</p>";
+
+        const result = await getGroup(groupId);
+
+        if (!result.ok) {
+            this.app.innerHTML = "";
+            this.showMessage(result.error, "error");
+            return;
+        }
+
+        this.app.innerHTML = renderGroupDetails(result.value);
+
+        const preferenceForms = this.app.querySelectorAll<HTMLFormElement>(
+            '[data-form="update-diner-preferences"]',
+        );
+
+        preferenceForms.forEach((form) => {
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                void this.handleUpdatePreferences(form);
+            });
+        });
+
+        const backButton = this.app.querySelector<HTMLButtonElement>(
+            '[data-action="back-to-groups"]',
+        );
+
+        backButton?.addEventListener("click", () => {
+            void this.showGroups();
+        });
+    }
+
+    /**
+     * Updates a diner's preferences using the submitted form data.
+     *
+     * @param form - The diner's preference form.
+     */
+    private async handleUpdatePreferences(form: HTMLFormElement): Promise<void> {
+        const formData = new FormData(form);
+
+        const groupId = form.dataset.groupId;
+        const dinerId = form.dataset.dinerId;
+
+        if (!groupId || !dinerId) {
+            this.showMessage("Missing group or diner ID.", "error");
+            return;
+        }
+
+        const preferredCuisines = String(formData.get("preferredCuisines") ?? "")
+            .split(",")
+            .map((cuisine) => cuisine.trim())
+            .filter((cuisine) => cuisine.length > 0);
+
+        const maxPriceLevel = Number(formData.get("maxPriceLevel"));
+
+        const dietaryRestrictions = String(formData.get("dietaryRestrictions") ?? "")
+            .split(",")
+            .map((restriction) => restriction.trim())
+            .filter((restriction) => restriction.length > 0);
+
+        const result = await updateDinerPreferences(
+            groupId,
+            dinerId,
+            preferredCuisines,
+            maxPriceLevel,
+            dietaryRestrictions,
+        );
+
+        if (!result.ok) {
+            this.showMessage(result.error, "error");
+            return;
+        }
+
+        await this.showGroupDetails(groupId);
+        this.showMessage("Diner preferences updated successfully!", "success");
     }
 }
 
