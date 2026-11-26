@@ -123,7 +123,7 @@ function getRestaurants(_request: HttpRequest, service: AppService): HttpRespons
 /**
  * Handles POST /groups by validating and creating a new group.
  */
-function createGroup(request: HttpRequest, service: AppService): HttpResponse {
+async function createGroup(request: HttpRequest, service: AppService): Promise<HttpResponse> {
 	const body = request.body;
 
 	if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -152,6 +152,15 @@ function createGroup(request: HttpRequest, service: AppService): HttpResponse {
 	}
 
 	service.groups.push(group);
+
+	const saved = await service.save();
+
+	if (!saved.ok) {
+		return {
+			status: 500,
+			body: { error: saved.error },
+		};
+	}
 
 	return respond(201, {
 		id: group.id,
@@ -259,7 +268,7 @@ async function removeRestaurant(request: HttpRequest, service: AppService): Prom
  * @returns A 200 response with the updated group, a 400 response for invalid
  * data or preferences, or a 404 response if the group or diner is not found.
  */
-function updatePreferences(request: HttpRequest, service: AppService): HttpResponse {
+async function updatePreferences(request: HttpRequest, service: AppService): Promise<HttpResponse> {
 	const groupId = request.params.groupId;
 	const dinerId = request.params.dinerId;
 
@@ -306,6 +315,13 @@ function updatePreferences(request: HttpRequest, service: AppService): HttpRespo
 
 	// Replace the old group with updated immutable group
 	service.groups[groupIndex] = result.value;
+
+	// Save the updated preferences to disk.
+	const saved = await service.save();
+
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
 
 	return respond(200, {
 		id: result.value.id,

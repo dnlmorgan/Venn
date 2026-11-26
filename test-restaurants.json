@@ -1,3 +1,31 @@
 {
-  "restaurants": []
+  "restaurants": [],
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Dinner Group",
+      "diners": [
+        {
+          "id": "d1",
+          "name": "Alice",
+          "preferredCuisines": [
+            "Japanese"
+          ],
+          "maxPriceLevel": 3,
+          "dietaryRestrictions": [
+            "Vegetarian"
+          ]
+        },
+        {
+          "id": "d2",
+          "name": "Bob",
+          "preferredCuisines": [
+            "Italian"
+          ],
+          "maxPriceLevel": 2,
+          "dietaryRestrictions": []
+        }
+      ]
+    }
+  ]
 }

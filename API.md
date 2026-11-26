@@ -55,6 +55,15 @@ Creates a dining group containing one or more diners.
 * Success: `201` with the created group: `{ id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }`.
 * Errors:
   * `400` `{ error: string }` when the body has the wrong shape, group or diner data is invalid, the group has no diners, or a group with the same ID already exists.
+  * `500` `{ error: string }` when saving the group fails.
+
+### GET /groups
+
+Returns all stored dining groups, including their diners and preferences.
+
+* Parameters: None.
+* Success: `200` with an array of group objects: `{ id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }[]`. Returns an empty array if there are no groups.
+* Errors: None.
 
 ### GET /groups/:groupId
 
@@ -83,10 +92,11 @@ Updates a diner's preferences within a stored group.
 * Errors:
   * `400` `{ error: string }` when the body has the wrong shape or the new preferences violate validation rules.
   * `404` `{ error: string }` when the group or diner does not exist.
+  * `500` `{ error: string }` when saving the updated preferences fails.
 
 ### POST /matches
 
-Finds restaurants compatible with all diners in a group and ranks them by cuisine compatibility.
+Finds restaurants compatible with all diners in a group and ranks them by compatibility score.
 
 * Parameters: None.
 * Body:
@@ -97,9 +107,9 @@ Finds restaurants compatible with all diners in a group and ranks them by cuisin
 
 ## General Errors
 
-These errors may occur for any endpoint.
+These errors may occur across endpoints.
 
-* `400` `{ error: "request body is not valid JSON" }` when the request body contains invalid JSON.
-* `404` `{ error: "no route matches <METHOD> <PATH>" }` when no route matches the requested HTTP method and path.
+* `400` `{ error: string }` when the request body contains invalid JSON.
+* `404` `{ error: string }` when no route matches the requested HTTP method and path.
 * `405` `{ error: string }` when the HTTP method is unsupported.
 * `500` `{ error: string }` when a route handler throws an unexpected error or rejects.
