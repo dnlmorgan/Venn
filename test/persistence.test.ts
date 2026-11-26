@@ -6,6 +6,7 @@ import { Restaurant, RestaurantCollection } from "../src/restaurant";
 import { createAppService, startService } from "../src/server/service";
 import { dispatch } from "../src/server/framework/router";
 import { routes } from "../src/server/routes";
+import { readJsonFile, writeJsonFile } from "../src/server/persistence";
 
 describe("persistence", () => {
 	let testDirectory: string;
@@ -86,7 +87,9 @@ describe("persistence", () => {
 
 		await writeFile(filePath, "{not valid json");
 
-		await expect(startService(filePath)).rejects.toThrow();
+		const service = await startService(filePath);
+
+		expect(service.collection.restaurants).to.deep.equal([]);
 	});
 
 	it("rejects restaurant data that violates model rules", async () => {
@@ -109,7 +112,9 @@ describe("persistence", () => {
 			}),
 		);
 
-		await expect(startService(filePath)).rejects.toThrow();
+		const service = await startService(filePath);
+
+		expect(service.collection.restaurants).to.deep.equal([]);
 	});
     
     it("persists a restaurant added through the API after a service restart", async () => {
@@ -147,4 +152,57 @@ describe("persistence", () => {
         expect(restartedService.collection.restaurants[0].id).to.equal("r1");
         expect(restartedService.collection.restaurants[0].name).to.equal("Sushi Place");
     });
+
+	it("returns an error when the file cannot be read", async () => {
+		testDirectory = await mkdtemp(join(tmpdir(), "venn-test-"));
+
+		const result = await readJsonFile(testDirectory);
+
+		expect(result.ok).to.equal(false);
+	});
+
+	it("returns an error when the file cannot be written", async () => {
+		testDirectory = await mkdtemp(join(tmpdir(), "venn-test-"));
+
+		const blockerPath = join(testDirectory, "blocker");
+		await writeFile(blockerPath, "not a directory");
+
+		const result = await writeJsonFile(
+			join(blockerPath, "restaurants.json"),
+			{ restaurants: [] },
+		);
+
+		expect(result.ok).to.equal(false);
+	});
+
+	it("returns an error when saving the collection fails", async () => {
+		testDirectory = await mkdtemp(join(tmpdir(), "venn-test-"));
+
+		const blockerPath = join(testDirectory, "blocker");
+		await writeFile(blockerPath, "not a directory");
+
+		const service = createAppService(
+			new RestaurantCollection([]),
+			join(blockerPath, "restaurants.json"),
+		);
+
+		const result = await service.save();
+
+		expect(result.ok).to.equal(false);
+	});
+
+	it("starts with an empty collection when saved data has an invalid structure", async () => {
+		testDirectory = await mkdtemp(join(tmpdir(), "venn-test-"));
+
+		const filePath = join(testDirectory, "restaurants.json");
+
+		await writeFile(
+			filePath,
+			JSON.stringify({ items: [] }),
+		);
+
+		const service = await startService(filePath);
+
+		expect(service.collection.restaurants).to.deep.equal([]);
+	});
 });

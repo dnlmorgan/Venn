@@ -3,6 +3,9 @@ import { dispatch } from "../src/server/framework/router";
 import { routes } from "../src/server/routes";
 import { createAppService } from "../src/server/service";
 import { Restaurant, RestaurantCollection } from "../src/restaurant";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 function makeService() {
     return createAppService(new RestaurantCollection([]), "test-restaurants.json");
@@ -51,22 +54,46 @@ describe("POST /restaurants", () => {
     });
 
     test("rejects a restaurant with a duplicate ID", async () => {
-    const service = makeService();
+        const service = makeService();
 
-    await dispatch(routes, service, "POST", "/restaurants", validRestaurant);
+        await dispatch(routes, service, "POST", "/restaurants", validRestaurant);
 
-    const response = await dispatch(
-        routes,
-        service,
-        "POST",
-        "/restaurants",
-        { ...validRestaurant, name: "Another Sushi Place" },
-    );
+        const response = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/restaurants",
+            { ...validRestaurant, name: "Another Sushi Place" },
+        );
 
-    expect(response.status).to.equal(400);
-    expect(response.body).to.have.property("error").that.is.a("string");
-    expect(service.collection.restaurants).to.have.length(1);
-});
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.collection.restaurants).to.have.length(1);
+    });
+
+    test("rejects a restaurant with a duplicate ID", async () => {
+        const service = makeService();
+
+        await dispatch(
+            routes,
+            service,
+            "POST",
+            "/restaurants",
+            validRestaurant,
+        );
+
+        const response = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/restaurants",
+            validRestaurant,
+        );
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error");
+        expect(service.collection.restaurants).to.have.length(1);
+    });
 });
 
 describe("GET /restaurants", () => {
@@ -197,6 +224,26 @@ describe("PUT /groups/:groupId/diners/:dinerId/preferences", () => {
 
         expect(response.status).to.equal(400);
     });
+
+    test("rejects a group ID that does not match the URL", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "PUT",
+            "/groups/g99/diners/d1/preferences",
+            {
+                group: validGroup,
+                preferredCuisines: ["Chinese"],
+                maxPriceLevel: 2,
+                dietaryRestrictions: [],
+            },
+        );
+
+        expect(response.status).to.equal(404);
+        expect(response.body).to.have.property("error");
+    });
 });
 
 describe("POST /matches", () => {
@@ -300,5 +347,51 @@ describe("POST /matches", () => {
 
         expect(response.status).to.equal(400);
         expect(response.body).to.have.property("error");
+    });
+
+    test("rejects a group ID that does not match the request URL", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "PUT",
+            "/groups/g99/diners/d1/preferences",
+            {
+                group: validGroup,
+                preferredCuisines: ["Chinese"],
+                maxPriceLevel: 2,
+                dietaryRestrictions: [],
+            },
+        );
+
+        expect(response.status).to.equal(404);
+    });
+
+    test("returns an error when saving a new restaurant fails", async () => {
+        const directory = await mkdtemp(join(tmpdir(), "venn-test-"));
+
+        try {
+            const blockerPath = join(directory, "blocker");
+            await writeFile(blockerPath, "not a directory");
+
+            const service = createAppService(
+                new RestaurantCollection([]),
+                join(blockerPath, "restaurants.json"),
+            );
+
+            const response = await dispatch(
+                routes,
+                service,
+                "POST",
+                "/restaurants",
+                validRestaurant,
+            );
+
+            expect(response.status).to.equal(500);
+            expect(response.body).to.have.property("error");
+        } finally {
+            await rm(directory, { recursive: true, force: true });
+        }
     });
 });

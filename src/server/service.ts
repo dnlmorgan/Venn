@@ -160,7 +160,9 @@ export async function startService(filePath = "data/restaurants.json"): Promise<
 	const loaded = await loadCollection(filePath);
 
 	if (!loaded.ok) {
-		throw new Error(loaded.error);
+		console.warn("Could not load saved restaurants. Starting with an empty collection. Error:", loaded.error);
+
+		return createAppService(new RestaurantCollection([]), filePath);
 	}
 
 	return createAppService(loaded.value, filePath);
