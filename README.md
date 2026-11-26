@@ -169,3 +169,57 @@ The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 
 For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
 
+## Final Design
+
+### Design Overview
+
+Venn is organized into several layers that separate the application's domain logic, data persistence, backend communication, and user interface.
+
+**Model Layer**
+
+The model layer contains the core domain classes:
+
+- `Restaurant` represents a restaurant and stores its identifying information, cuisines, price level, rating, and dietary options. It validates restaurant data when an instance is created.
+- `RestaurantCollection` manages the collection of restaurants, including adding and removing restaurants while maintaining collection invariants.
+- `Diner` represents a member of a dining group and stores their preferred cuisines, maximum price level, and dietary restrictions. It validates diner information and protects its internal preference data.
+- `Group` represents a dining group and manages its diners. It validates group information and supports updating a diner's preferences without modifying the original group.
+
+The matching logic uses the group and restaurant models to determine which restaurants satisfy the group's constraints and calculate compatibility scores.
+
+**Backend Layer**
+
+The backend is responsible for handling HTTP requests and coordinating application operations.
+
+- `AppService` manages the restaurant collection, dining groups, and persistence operations. Its `save()` method writes the current application data to disk.
+- The service initialization and loading functions restore restaurant and group data from the persistence file when the application starts.
+- The route handlers in `routes.ts` implement the application's API endpoints. They validate incoming requests, call the appropriate service or model operations, and return HTTP responses.
+- The persistence module provides JSON file reading and writing functions.
+
+**Client and View Layers**
+
+The frontend is separated into an API client, view functions, and a UI controller.
+
+- `api.ts` provides typed functions for communicating with backend endpoints, including retrieving restaurants and groups, creating groups, updating diner preferences, removing restaurants, and finding matches. These functions return `Result` values and validate successful responses.
+- `view.ts` contains rendering functions such as `renderRestaurants`, `renderGroups`, `renderGroupDetails`, `renderMatching`, and `renderMatches`. These functions generate the HTML for different application views without directly communicating with the backend.
+- `VennApp` in `browser.ts` manages the user interface, handles navigation and user interactions, and connects the API client with the view functions.
+
+### Design Strengths
+
+**1. Separation of Responsibilities**
+
+One strength of the design is that responsibilities are separated across different layers. The model classes manage domain data and enforce invariants, the backend handles requests and persistence, the API client manages communication, and the view functions handle rendering. This makes individual parts of the application easier to understand, test, and modify. For example, the restaurant-matching functionality can be tested independently of the user interface, while view rendering can be tested without requiring a running backend.
+
+**2. Validation and Error Handling**
+
+Another strength is the consistent validation of data at different boundaries. Model constructors enforce domain invariants, backend routes validate incoming requests, and the API client checks successful responses before passing data to the frontend. The use of `Result` values in the client also allows API failures to be handled explicitly rather than relying on successful responses or allowing errors to go unnoticed. This makes the application more robust when users provide invalid information or when backend operations fail.
+
+### Design Weaknesses and Potential Improvements
+
+**1. File-Based Persistence Limits Scalability**
+
+The application currently stores restaurants and groups together in a JSON file. This is straightforward to implement and works for the current scope, but it could become difficult to maintain as the application grows. For example, frequent updates to a large collection would require reading and writing the entire file, and simultaneous operations could potentially cause conflicting writes. If Venn needed to support many users or larger amounts of data, the persistence layer could be replaced with a database such as SQLite or PostgreSQL. Keeping persistence operations behind the service and persistence modules would make this transition easier without requiring major changes to the rest of the application.
+
+**2. The Frontend Controller May Become Too Large**
+
+Another weakness is that `VennApp` currently handles navigation, user interaction, API calls, and page updates. Although the view functions are separated from the controller, adding more user stories and interface functionality could make `browser.ts` increasingly difficult to maintain. For example, adding features such as editing groups, managing multiple saved collections, or displaying more detailed matching information would introduce additional event handlers and state management. One possible improvement would be to split the controller into smaller page-specific controllers or adopt a component-based frontend framework such as React. This would allow each page and its interactions to be managed independently as the application evolves.
+
