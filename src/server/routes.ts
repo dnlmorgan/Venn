@@ -15,6 +15,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/restaurants", handler: getRestaurants },
 	{ method: "POST", pattern: "/groups", handler: createGroup },
 	{ method: "GET", pattern: "/groups/:groupId", handler: getGroup },
+	{ method: "GET", pattern: "/groups", handler: getGroups },
 	{ method: "DELETE", pattern: "/restaurants/:restaurantId", handler: removeRestaurant },
 	{ method: "PUT", pattern: "/groups/:groupId/diners/:dinerId/preferences", handler: updatePreferences },
 	{ method: "POST", pattern: "/matches", handler: getMatches },
@@ -167,6 +168,10 @@ function createGroup(request: HttpRequest, service: AppService): HttpResponse {
 
 /**
  * Handles GET /groups/:groupId by retrieving a dining group.
+ * 
+ * @param _request Incoming HTTP request.
+ * @param service Application service containing the dining group.
+ * @returns A 200 response containing dining group.
  */
 function getGroup(request: HttpRequest, service: AppService): HttpResponse {
 	const groupId = request.params.groupId;
@@ -188,6 +193,27 @@ function getGroup(request: HttpRequest, service: AppService): HttpResponse {
 			dietaryRestrictions: diner.dietaryRestrictions,
 		})),
 	});
+}
+
+/**
+ * Handles GET /groups by retrieving all stored dining groups
+ * 
+ * @param _request Incoming HTTP request.
+ * @param service Application service containing the dining groups.
+ * @returns A 200 response containing all dining groups.
+ */
+function getGroups(_request: HttpRequest, service: AppService): HttpResponse {
+	return respond(200, service.groups.map((group) => ({
+		id: group.id,
+		name: group.name,
+		diners: group.diners.map((diner) => ({
+			id: diner.id,
+			name: diner.name,
+			preferredCuisines: diner.preferredCuisines,
+			maxPriceLevel: diner.maxPriceLevel,
+			dietaryRestrictions: diner.dietaryRestrictions,
+		})),
+	})));
 }
 
 /**

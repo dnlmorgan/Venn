@@ -281,6 +281,89 @@ describe("GET /groups/:groupId", () => {
     });
 });
 
+describe("GET /groups", () => {
+    test("returns all existing groups", async () => {
+        const service = makeService();
+
+        const group1 = {
+            id: "group-1",
+            name: "Friday Dinner",
+            diners: [
+                {
+                    id: "diner-1",
+                    name: "Alex",
+                    preferredCuisines: ["Japanese"],
+                    maxPriceLevel: 2,
+                    dietaryRestrictions: [],
+                },
+            ],
+        };
+
+        const group2 = {
+            id: "group-2",
+            name: "Saturday Lunch",
+            diners: [
+                {
+                    id: "diner-2",
+                    name: "Sam",
+                    preferredCuisines: ["Italian"],
+                    maxPriceLevel: 3,
+                    dietaryRestrictions: ["Vegetarian"],
+                },
+            ],
+        };
+
+        const create1 = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            group1,
+        );
+
+        const create2 = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            group2,
+        );
+
+        expect(create1.status).to.equal(201);
+        expect(create2.status).to.equal(201);
+
+        const response = await dispatch(
+            routes,
+            service,
+            "GET",
+            "/groups",
+            undefined,
+        );
+
+        expect(response.status).to.equal(200);
+
+        const groups = response.body as typeof group1[];
+
+        expect(groups).to.have.length(2);
+        expect(groups[0].id).to.equal("group-1");
+        expect(groups[1].id).to.equal("group-2");
+    });
+
+    test("returns an empty array when no groups exist", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "GET",
+            "/groups",
+            undefined,
+        );
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal([]);
+    });
+});
 
 describe("DELETE /restaurants/:restaurantId", () => {
     test("removes an existing restaurant", async () => {
