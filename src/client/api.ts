@@ -262,6 +262,29 @@ export async function getGroup(groupId: string): Promise<Result<GroupData, strin
 }
 
 /**
+ * Retrieves all dining groups from the backend.
+ * 
+ * @returns A Result containing the group list on success,
+ * or an error message if the request fails.
+ */
+export async function getGroups(): Promise<Result<GroupData[], string>> {
+    const result = await request<unknown>("/groups", "GET");
+
+    if (!result.ok) {
+        return err(result.error);
+    }
+
+    if (
+        !Array.isArray(result.value) ||
+        !result.value.every(isGroupData)
+    ) {
+        return err("Invalid group data received from server.");
+    }
+
+    return ok(result.value);
+}
+
+/**
  * Updates a diner's preferences within an existing dining group.
  *
  * @param groupId - The ID of the dining group.
