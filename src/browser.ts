@@ -6,12 +6,19 @@ import {
     getGroup,
     createGroup,
     updateDinerPreferences,
+    getMatches,
     type RestaurantData,
     type GroupData,
     type DinerData,
 } from "./client/api";
 
-import { renderGroups, renderRestaurants, renderGroupDetails } from "./view/view";
+import { 
+    renderGroups, 
+    renderRestaurants, 
+    renderGroupDetails,
+    renderMatching,
+    renderMatches,
+ } from "./view/view";
 
 /**
  * Controls the browser UI and connects the API client to the views.
@@ -207,14 +214,75 @@ class VennApp {
                 } else if (page === "groups") {
                     void this.showGroups();
                 } else if (page === "matching") {
-                    this.app.innerHTML = `
-                        <section class="panel">
-                            <h2>Find a Match</h2>
-                            <p class="muted">Matching functionality coming soon.</p>
-                        </section>
-                    `;
+                    void this.showMatching();
                 }
             });
+        });
+    }
+
+    /**
+     * Loads dining groups and displays the matching page.
+     */
+    private async showMatching(): Promise<void> {
+        this.app.innerHTML = "<p>Loading dining groups...</p>";
+
+        const result = await getGroups();
+
+        if (!result.ok) {
+            this.app.innerHTML = "";
+            this.showMessage(result.error, "error");
+            return;
+        }
+
+        this.app.innerHTML = renderMatching(result.value);
+
+        const form = this.app.querySelector<HTMLFormElement>(
+            '[data-form="find-matches"]',
+        );
+
+        form?.addEventListener("submit", (event) => {
+            event.preventDefault();
+            void this.handleFindMatches(form);
+        });
+    }
+
+    /**
+     * Finds restaurants compatible with the selected dining group.
+     *
+     * @param form - The matching form containing the selected group ID.
+     */
+    private async handleFindMatches(form: HTMLFormElement): Promise<void> {
+        const formData = new FormData(form);
+        const groupId = String(formData.get("groupId"));
+
+        // Find compatible restaurants for the group.
+        this.app.innerHTML = "<p>Finding restaurant matches...</p>";
+
+        // Retrieve the selected group.
+        const groupResult = await getGroup(groupId);
+
+        if (!groupResult.ok) {
+            this.showMessage(groupResult.error, "error");
+            return;
+        }
+
+        const matchResult = await getMatches(groupResult.value);
+
+        if (!matchResult.ok) {
+            this.app.innerHTML = "";
+            this.showMessage(matchResult.error, "error");
+            return;
+        }
+
+        // Display the matching results.
+        this.app.innerHTML = renderMatches(matchResult.value);
+
+        const backButton = this.app.querySelector<HTMLButtonElement>(
+            '[data-action="back-to-matching"]',
+        );
+
+        backButton?.addEventListener("click", () => {
+            void this.showMatching();
         });
     }
 

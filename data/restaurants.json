@@ -1,3 +1,82 @@
 {
-  "restaurants": []
+  "restaurants": [
+    {
+      "id": "27465ed4-bc57-4bb8-8daf-fc2efc3fcc9e",
+      "name": "Ramen Danbo",
+      "cuisines": [
+        "Japanese"
+      ],
+      "priceLevel": 2,
+      "rating": 4,
+      "dietaryOptions": []
+    },
+    {
+      "id": "19aa9f09-fa4b-4fe6-838b-ac9f8a22921a",
+      "name": "Big Way",
+      "cuisines": [
+        "Chinese"
+      ],
+      "priceLevel": 2,
+      "rating": 3,
+      "dietaryOptions": []
+    },
+    {
+      "id": "ff0ff5bf-9d1b-483f-bd7a-1ace79a22eca",
+      "name": "Korean Place",
+      "cuisines": [
+        "Korean"
+      ],
+      "priceLevel": 3,
+      "rating": 5,
+      "dietaryOptions": [
+        "Vegetarian"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "0fceb1f9-08db-4845-b483-f6c4c73abb00",
+      "name": "Friday Dinner",
+      "diners": [
+        {
+          "id": "6e7f8b51-b776-4385-b2ab-80cf7fdbd8de",
+          "name": "DM",
+          "preferredCuisines": [
+            "Japanese",
+            "Korean",
+            "Chinese"
+          ],
+          "maxPriceLevel": 4,
+          "dietaryRestrictions": []
+        },
+        {
+          "id": "67d07dcb-92ee-40ee-9018-cfa5a96c43e5",
+          "name": "MD",
+          "preferredCuisines": [
+            "Korean",
+            "Italian"
+          ],
+          "maxPriceLevel": 3,
+          "dietaryRestrictions": []
+        }
+      ]
+    },
+    {
+      "id": "80f70ad4-6244-46a0-afd0-6b5f463b737b",
+      "name": "No Match Test",
+      "diners": [
+        {
+          "id": "bc180607-1b49-4c42-863d-5524e98f10ac",
+          "name": "Test User",
+          "preferredCuisines": [
+            "Antarctic"
+          ],
+          "maxPriceLevel": 1,
+          "dietaryRestrictions": [
+            "Vegan"
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-import type { RestaurantData, GroupData } from "../client/api";
+import type { RestaurantData, GroupData, MatchData } from "../client/api";
 
 /**
  * Escapes HTML special characters to safely display user-provided data.
@@ -140,13 +140,6 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
     `;
 }
 
-/**
- * Renders the dining groups page, including existing groups
- * and a form to create a new group.
- * 
- * @param groups - The dining groups to display.
- * @returns HTML for the dining groups page.
- */
 /**
  * Renders the dining groups page, including existing groups
  * and a form to create a new group.
@@ -303,6 +296,89 @@ export function renderGroupDetails(group: GroupData): string {
             <div class="item-list">
                 ${dinerCards}
             </div>
+        </section>
+    `;
+}
+
+
+/**
+ * Renders the matching page with a selector for existing dining groups.
+ *
+ * @param groups - The dining groups available for matching.
+ * @returns HTML markup for the matching page.
+ */
+export function renderMatching(groups: GroupData[]): string {
+    const groupOptions = groups.map((group) => `
+        <option value="${escapeHtml(group.id)}">
+            ${escapeHtml(group.name)}
+        </option>
+    `).join("");
+
+    return `
+        <section class="panel">
+            <h2>Find a Match</h2>
+            <p class="muted">
+                Select a dining group to find restaurants that suit everyone's preferences.
+            </p>
+
+            ${
+                groups.length === 0
+                    ? `<p class="muted">No dining groups available. Create a group first!</p>`
+                    : `
+                        <form data-form="find-matches">
+                            <label for="matching-group">Select Dining Group</label>
+                            <select id="matching-group" name="groupId" required>
+                                ${groupOptions}
+                            </select>
+
+                            <br /><br />
+
+                            <button class="primary" type="submit">
+                                Find Matches
+                            </button>
+                        </form>
+                    `
+            }
+        </section>
+    `;
+}
+
+/**
+ * Renders ranked restaurant matches for a dining group.
+ *
+ * @param matches - The matching restaurants and their compatibility scores.
+ * @returns HTML markup for the matching results.
+ */
+export function renderMatches(matches: MatchData[]): string {
+    const matchCards = matches.length === 0
+        ? `<p class="muted">No compatible restaurants found for this group.</p>`
+        : `
+            <div class="item-list">
+                ${matches.map((match) => `
+                    <div class="item-card">
+                        <h3>${escapeHtml(match.restaurant.name)}</h3>
+                        <p class="muted">
+                            ${escapeHtml(match.restaurant.cuisines.join(", "))}
+                        </p>
+                        <p>Compatibility: ${(match.score * 100).toFixed(1)}%</p>
+                        <p>Price level: ${match.restaurant.priceLevel}/4</p>
+                        <p>Rating: ${match.restaurant.rating}/5</p>
+                        <p>
+                            Dietary options:
+                            ${escapeHtml(match.restaurant.dietaryOptions.join(", ") || "None")}
+                        </p>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+
+    return `
+        <section class="panel">
+            <h2>Matching Results</h2>
+            ${matchCards}
+            <button data-action="back-to-matching">
+                ← Back to Matching
+            </button>
         </section>
     `;
 }
