@@ -2,10 +2,12 @@ import {
     addRestaurant,
     getRestaurants,
     removeRestaurant,
+    getGroups,
     type RestaurantData,
+    type GroupData,
 } from "./client/api";
 
-import { renderRestaurants } from "./view/view";
+import { renderGroups, renderRestaurants } from "./view/view";
 
 /**
  * Controls the browser UI and connects the API client to the views.
@@ -22,6 +24,7 @@ class VennApp {
 
         this.app = app;
 
+        this.setupNavigation();
         this.showRestaurants();
     }
 
@@ -138,6 +141,111 @@ class VennApp {
         messageElement.textContent = message;
 
         this.app.prepend(messageElement);
+    }
+
+    /**
+     * Adds another set of diner preference fields to the group form.
+     */
+    private addDinerFields(): void {
+        const dinerFields = this.app.querySelector<HTMLElement>("#diner-fields");
+
+        if (!dinerFields) {
+            return;
+        }
+
+        const dinerNumber = dinerFields.querySelectorAll(".diner-form").length + 1;
+
+        const dinerForm = document.createElement("div");
+        dinerForm.className = "diner-form item-card";
+
+        dinerForm.innerHTML = `
+            <h3>Diner ${dinerNumber}</h3>
+
+            <label>Name</label>
+            <input name="dinerName" type="text" required />
+
+            <label>Preferred Cuisines</label>
+            <input name="preferredCuisines" type="text"
+                placeholder="Japanese, Korean, Chinese" />
+
+            <label>Maximum Price Level (1-4)</label>
+            <input name="maxPriceLevel" type="number"
+                min="1" max="4" value="3" required />
+
+            <label>Dietary Restrictions</label>
+            <input name="dietaryRestrictions" type="text"
+                placeholder="Vegetarian, Gluten-Free" />
+        `;
+
+        dinerFields.append(dinerForm);
+    }
+
+    /**
+     * Sets up navigation between the application pages.
+     */
+    private setupNavigation(): void {
+        const navButtons = document.querySelectorAll<HTMLButtonElement>(
+            "nav button[data-page]",
+        );
+
+        navButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const page = button.dataset.page;
+
+                navButtons.forEach((navButton) => {
+                    navButton.classList.remove("active");
+                });
+
+                button.classList.add("active");
+
+                if (page === "restaurants") {
+                    void this.showRestaurants();
+                } else if (page === "groups") {
+                    void this.showGroups();
+                } else if (page === "matching") {
+                    this.app.innerHTML = `
+                        <section class="panel">
+                            <h2>Find a Match</h2>
+                            <p class="muted">Matching functionality coming soon.</p>
+                        </section>
+                    `;
+                }
+            });
+        });
+    }
+
+    /**
+     * Loads dining groups from the backend and displays them.
+     */
+    private async showGroups(): Promise<void> {
+        this.app.innerHTML = "<p>Loading dining groups...</p>";
+
+        const result = await getGroups();
+
+        if (!result.ok) {
+            this.app.innerHTML = "";
+            this.showMessage(result.error, "error");
+            return;
+        }
+
+        this.renderGroupsPage(result.value);
+    }
+
+    /**
+     * Renders the dining groups page and attaches its event listeners.
+     *
+     * @param groups - The dining groups to display.
+     */
+    private renderGroupsPage(groups: GroupData[]): void {
+        this.app.innerHTML = renderGroups(groups);
+
+        const addDinerButton = this.app.querySelector<HTMLButtonElement>(
+            '[data-action="add-diner"]',
+        );
+
+        addDinerButton?.addEventListener("click", () => {
+            this.addDinerFields();
+        });
     }
 }
 

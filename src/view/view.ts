@@ -1,4 +1,4 @@
-import type { RestaurantData } from "../client/api";
+import type { RestaurantData, GroupData } from "../client/api";
 
 /**
  * Escapes HTML special characters to safely display user-provided data.
@@ -134,6 +134,105 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
 
                 <button class="primary" type="submit">
                     Add Restaurant
+                </button>
+            </form>
+        </section>
+    `;
+}
+
+/**
+ * Renders the dining groups page, including existing groups
+ * and a form to create a new group.
+ * 
+ * @param groups - The dining groups to display.
+ * @returns HTML for the dining groups page.
+ */
+/**
+ * Renders the dining groups page, including existing groups
+ * and a form to create a new group.
+ *
+ * @param groups - The dining groups to display.
+ * @returns HTML for the dining groups page.
+ */
+export function renderGroups(groups: GroupData[]): string {
+    const groupList = groups.length === 0
+        ? `<p class="muted">No dining groups yet. Create one below!</p>`
+        : `
+            <div class="item-list">
+                ${groups.map((group) => `
+                    <div class="item-card">
+                        <h3>${escapeHtml(group.name)}</h3>
+                        <p class="muted">${group.diners.length} diner(s)</p>
+                        <ul>
+                            ${group.diners.map((diner) => `
+                                <li>${escapeHtml(diner.name)}</li>
+                            `).join("")}
+                        </ul>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+
+    return `
+        <section class="panel">
+            <h2>Your Dining Groups</h2>
+            ${groupList}
+        </section>
+
+        <section class="panel">
+            <h2>Create a Dining Group</h2>
+
+            <form data-form="create-group">
+                <label for="group-name">Group Name</label>
+                <input
+                    id="group-name"
+                    name="groupName"
+                    type="text"
+                    placeholder="e.g. Friday Dinner"
+                    required
+                />
+
+                <div id="diner-fields">
+                    <div class="diner-form item-card">
+                        <h3>Diner 1</h3>
+
+                        <label>Name</label>
+                        <input name="dinerName" type="text" required />
+
+                        <label>Preferred Cuisines</label>
+                        <input
+                            name="preferredCuisines"
+                            type="text"
+                            placeholder="Japanese, Korean, Chinese"
+                        />
+
+                        <label>Maximum Price Level (1-4)</label>
+                        <input
+                            name="maxPriceLevel"
+                            type="number"
+                            min="1"
+                            max="4"
+                            value="3"
+                            required
+                        />
+
+                        <label>Dietary Restrictions</label>
+                        <input
+                            name="dietaryRestrictions"
+                            type="text"
+                            placeholder="Vegetarian, Gluten-Free"
+                        />
+                    </div>
+                </div>
+
+                <button type="button" data-action="add-diner">
+                    + Add Another Diner
+                </button>
+
+                <br /><br />
+
+                <button class="primary" type="submit">
+                    Create Group
                 </button>
             </form>
         </section>
