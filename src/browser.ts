@@ -3,8 +3,10 @@ import {
     getRestaurants,
     removeRestaurant,
     getGroups,
+    createGroup,
     type RestaurantData,
     type GroupData,
+    type DinerData,
 } from "./client/api";
 
 import { renderGroups, renderRestaurants } from "./view/view";
@@ -246,6 +248,59 @@ class VennApp {
         addDinerButton?.addEventListener("click", () => {
             this.addDinerFields();
         });
+
+        const form = this.app.querySelector<HTMLFormElement>(
+            '[data-form="create-group"]',
+        );
+
+        form?.addEventListener("submit", (event) => {
+            event.preventDefault();
+            void this.handleCreateGroup(form);
+        });
+    }
+
+    /**
+     * Creates a dining group using the submitted form data.
+     *
+     * @param form - The dining group creation form.
+     */
+    private async handleCreateGroup(form: HTMLFormElement): Promise<void> {
+        const formData = new FormData(form);
+
+        const names = formData.getAll("dinerName");
+        const cuisines = formData.getAll("preferredCuisines");
+        const priceLevels = formData.getAll("maxPriceLevel");
+        const restrictions = formData.getAll("dietaryRestrictions");
+
+        const diners: DinerData[] = names.map((name, index) => ({
+            id: crypto.randomUUID(),
+            name: String(name).trim(),
+            preferredCuisines: String(cuisines[index] ?? "")
+                .split(",")
+                .map((cuisine) => cuisine.trim())
+                .filter((cuisine) => cuisine.length > 0),
+            maxPriceLevel: Number(priceLevels[index]),
+            dietaryRestrictions: String(restrictions[index] ?? "")
+                .split(",")
+                .map((restriction) => restriction.trim())
+                .filter((restriction) => restriction.length > 0),
+        }));
+
+        const group: GroupData = {
+            id: crypto.randomUUID(),
+            name: String(formData.get("groupName")).trim(),
+            diners,
+        };
+
+        const result = await createGroup(group);
+
+        if (!result.ok) {
+            this.showMessage(result.error, "error");
+            return;
+        }
+
+        await this.showGroups();
+        this.showMessage("Dining group created successfully!", "success");
     }
 }
 
