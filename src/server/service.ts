@@ -1,6 +1,7 @@
 import { Restaurant, RestaurantCollection } from "../restaurant";
 import { err, ok, type Result } from "../result";
 import { readJsonFile, writeJsonFile } from "./persistence";
+import { Group } from "../group";
 
 type RestaurantData = {
 	id: string;
@@ -14,6 +15,7 @@ type RestaurantData = {
 export type AppService = {
 	name: string;
 	collection: RestaurantCollection;
+	groups: Group[];
 	filePath: string;
 	save: () => Promise<Result<void, string>>;
 };
@@ -127,6 +129,7 @@ export function createAppService(collection: RestaurantCollection, filePath: str
 	const service: AppService = {
 		name: "210-project",
 		collection,
+		groups: [],
 		filePath,
 
 		save: async () => {

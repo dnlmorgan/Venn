@@ -1,4 +1,3 @@
-
 # Venn API
 
 ### GET /health
@@ -30,22 +29,60 @@ Returns all restaurants in the collection.
 * Success: `200` with an array of restaurant objects: `{ id: string, name: string, cuisines: string[], priceLevel: number, rating: number, dietaryOptions: string[] }[]`. Returns an empty array if the collection is empty.
 * Errors: None.
 
+### DELETE /restaurants/:restaurantId
+
+Removes a restaurant from the collection by its ID.
+
+* Parameters:
+  * `restaurantId` (path), the identifier of the restaurant to remove.
+* Body: None.
+* Success: `200` with `{ message: string }` confirming that the restaurant was removed.
+* Errors:
+  * `400` `{ error: string }` when the restaurant ID is empty.
+  * `404` `{ error: string }` when the restaurant does not exist.
+  * `500` `{ error: string }` when saving the updated restaurant collection fails.
+
+### POST /groups
+
+Creates a dining group containing one or more diners.
+
+* Parameters: None.
+* Body: `{ id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }`.
+  * The group ID and name must not be empty.
+  * The group must contain at least one diner.
+  * Diner IDs must be unique within the group.
+  * `maxPriceLevel` must be between 1 and 4.
+* Success: `201` with the created group: `{ id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }`.
+* Errors:
+  * `400` `{ error: string }` when the body has the wrong shape, group or diner data is invalid, the group has no diners, or a group with the same ID already exists.
+
+### GET /groups/:groupId
+
+Returns a dining group by its ID, including all diners and their preferences.
+
+* Parameters:
+  * `groupId` (path), the identifier of the group to retrieve.
+* Body: None.
+* Success: `200` with the group: `{ id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }`.
+* Errors:
+  * `404` `{ error: string }` when the group does not exist.
+
 ### PUT /groups/:groupId/diners/:dinerId/preferences
 
-Updates a diner's preferences within a group.
+Updates a diner's preferences within a stored group.
 
 * Parameters:
   * `groupId` (path), the group's identifier.
   * `dinerId` (path), the identifier of the diner whose preferences are being updated.
 * Body:
-  `{ group: { id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }`.
+  `{ preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }`.
   * `preferredCuisines` is the diner's updated list of preferred cuisines.
   * `maxPriceLevel` must be between 1 and 4.
   * `dietaryRestrictions` is the diner's updated list of dietary restrictions.
 * Success: `200` with the updated group: `{ id: string, name: string, diners: { id: string, name: string, preferredCuisines: string[], maxPriceLevel: number, dietaryRestrictions: string[] }[] }`.
 * Errors:
-  * `400` `{ error: string }` when the body has the wrong shape, group or diner data is invalid, or the new preferences violate validation rules.
-  * `404` `{ error: string }` when the group ID does not match the supplied group or the diner does not exist in the group.
+  * `400` `{ error: string }` when the body has the wrong shape or the new preferences violate validation rules.
+  * `404` `{ error: string }` when the group or diner does not exist.
 
 ### POST /matches
 

@@ -13,6 +13,9 @@ export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
 	{ method: "POST", pattern: "/restaurants", handler: addRestaurant },
 	{ method: "GET", pattern: "/restaurants", handler: getRestaurants },
+	{ method: "POST", pattern: "/groups", handler: createGroup },
+	{ method: "GET", pattern: "/groups/:groupId", handler: getGroup },
+	{ method: "DELETE", pattern: "/restaurants/:restaurantId", handler: removeRestaurant },
 	{ method: "PUT", pattern: "/groups/:groupId/diners/:dinerId/preferences", handler: updatePreferences },
 	{ method: "POST", pattern: "/matches", handler: getMatches },
 ];
@@ -117,11 +120,113 @@ function getRestaurants(_request: HttpRequest, service: AppService): HttpRespons
 }
 
 /**
+ * Handles POST /groups by validating and creating a new group.
+ */
+function createGroup(request: HttpRequest, service: AppService): HttpResponse {
+	const body = request.body;
+
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		return fail(400, "Request body must be an object.");
+	}
+
+	const data = body as Record<string, unknown>;
+
+	let group: Group;
+
+	try {
+		group = parseGroup(data);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(400, "Invalid group data.");
+	}
+
+	if (group.diners.length === 0) {
+		return fail(400, "Group must have at least one diner.");
+	}
+
+	if (service.groups.some((existing) => existing.id === group.id)) {
+		return fail(400, "Group ID already exists.");
+	}
+
+	service.groups.push(group);
+
+	return respond(201, {
+		id: group.id,
+		name: group.name,
+		diners: group.diners.map((diner) => ({
+			id: diner.id,
+			name: diner.name,
+			preferredCuisines: diner.preferredCuisines,
+			maxPriceLevel: diner.maxPriceLevel,
+			dietaryRestrictions: diner.dietaryRestrictions,
+		})),
+	});
+}
+
+/**
+ * Handles GET /groups/:groupId by retrieving a dining group.
+ */
+function getGroup(request: HttpRequest, service: AppService): HttpResponse {
+	const groupId = request.params.groupId;
+
+	const group = service.groups.find((existing) => existing.id === groupId);
+	
+	if (!group) {
+		return fail(404, "Group not found.");
+	}
+
+	return respond(200, {
+		id: group.id,
+		name: group.name,
+		diners: group.diners.map((diner) => ({
+			id: diner.id,
+			name: diner.name,
+			preferredCuisines: diner.preferredCuisines,
+			maxPriceLevel: diner.maxPriceLevel,
+			dietaryRestrictions: diner.dietaryRestrictions,
+		})),
+	});
+}
+
+/**
+ * Handles DELETE /restaurants/:restaurantId
+ * 
+ * Removes a restaurant from the collection by its ID and saves the updated collection.
+ * 
+ * @param request Incoming HTTP request containing the restaurant ID.
+ * @param service Application service containing the restaurant collection.
+ * @returns A 200 response if the restaurant was removed, a 404 response if not found,
+ * or a 500 response if saving fails.
+ */
+async function removeRestaurant(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	const id = request.params.restaurantId;
+
+	if (id.trim() === "") {
+		return fail(400, "Restaurant ID cannot be empty.");
+	}
+
+	const result = service.collection.removeRestaurant(id);
+	
+	if (!result.ok) {
+		return fail(404, result.error);
+	}
+
+	const saved = await service.save();
+
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+
+	return respond(200, { message: "Restaurant removed successfully." });
+}
+
+/**
  * Handles PUT /groups/:groupId/diners/:dinerId/preferences.
  *
- * Reconstructs the group from the request body, updates the specified diner's
- * preferences, and returns the updated group. Groups are not persisted by
- * the application service.
+ * Finds the stored group, updates the specified diner's preferences,
+ * and replaces the old group with the updated group.
  *
  * @param request Incoming request containing the group and new preferences.
  * @param service Application service.
@@ -129,6 +234,16 @@ function getRestaurants(_request: HttpRequest, service: AppService): HttpRespons
  * data or preferences, or a 404 response if the group or diner is not found.
  */
 function updatePreferences(request: HttpRequest, service: AppService): HttpResponse {
+	const groupId = request.params.groupId;
+	const dinerId = request.params.dinerId;
+
+	// Find the stored group
+	const groupIndex = service.groups.findIndex((group) => group.id === groupId);
+
+	if (groupIndex === -1) {
+		return fail(404, "Group not found.");
+	}
+
 	const body = request.body;
 
 	if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -148,23 +263,9 @@ function updatePreferences(request: HttpRequest, service: AppService): HttpRespo
 		return fail(400, "Invalid diner preferences.");
 	}
 
-	let group: Group;
-
-	try {
-		group = parseGroup(data.group);
-	} catch (error) {
-		if (error instanceof Error) {
-			return fail(400, error.message);
-		}
-		return fail(400, "Invalid group data.");
-	}
-
-	if (group.id !== request.params.groupId) {
-		return fail(404, "Group not found.");
-	}
-
-	const result = group.updateDinerPreferences(
-		request.params.dinerId,
+	// Update the stored group
+	const result = service.groups[groupIndex].updateDinerPreferences(
+		dinerId,
 		data.preferredCuisines,
 		data.maxPriceLevel,
 		data.dietaryRestrictions,
@@ -176,6 +277,9 @@ function updatePreferences(request: HttpRequest, service: AppService): HttpRespo
 		}
 		return fail(400, result.error);
 	}
+
+	// Replace the old group with updated immutable group
+	service.groups[groupIndex] = result.value;
 
 	return respond(200, {
 		id: result.value.id,

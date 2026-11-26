@@ -152,34 +152,225 @@ const validGroup = {
     ],
 };
 
+describe("POST /groups", () => {
+    test("creates a valid dining group", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            validGroup,
+        );
+
+        expect(response.status).to.equal(201);
+        expect(response.body).to.deep.equal(validGroup);
+        expect(service.groups).to.have.length(1);
+    });
+
+    test("rejects a group with no diners", async () => {
+        const service = makeService();
+
+        const emptyGroup = {
+            id: "g2",
+            name: "Empty Group",
+            diners: [],
+        };
+
+        const response = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            emptyGroup,
+        );
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.groups).to.have.length(0);
+    });
+
+    test("rejects invalid diner preferences", async () => {
+        const service = makeService();
+
+        const invalidGroup = {
+            id: "g2",
+            name: "Invalid Group",
+            diners: [
+                {
+                    id: "d1",
+                    name: "Alice",
+                    preferredCuisines: ["Japanese"],
+                    maxPriceLevel: 10,
+                    dietaryRestrictions: [],
+                },
+            ],
+        };
+
+        const response = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            invalidGroup,
+        );
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.groups).to.have.length(0);
+    });
+
+    test("rejects duplicate group IDs", async () => {
+        const service = makeService();
+
+        await dispatch(routes, service, "POST", "/groups", validGroup);
+
+        const response = await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            validGroup,
+        );
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.groups).to.have.length(1);
+    });
+});
+
+
+describe("GET /groups/:groupId", () => {
+    test("returns an existing group", async () => {
+        const service = makeService();
+
+        await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            validGroup,
+        );
+
+        const response = await dispatch(
+            routes,
+            service,
+            "GET",
+            "/groups/g1",
+            undefined,
+        );
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal(validGroup);
+    });
+
+    test("returns 404 when group does not exist", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "GET",
+            "/groups/missing",
+            undefined,
+        );
+
+        expect(response.status).to.equal(404);
+        expect(response.body).to.have.property("error").that.is.a("string");
+    });
+});
+
+
+describe("DELETE /restaurants/:restaurantId", () => {
+    test("removes an existing restaurant", async () => {
+        const service = makeService();
+
+        // First, add a restaurant.
+        await dispatch(
+            routes,
+            service,
+            "POST",
+            "/restaurants",
+            validRestaurant,
+        );
+
+        // Then delete it.
+        const response = await dispatch(
+            routes,
+            service,
+            "DELETE",
+            "/restaurants/r1",
+            undefined,
+        );
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal({
+            message: "Restaurant removed successfully.",
+        });
+        expect(service.collection.restaurants).to.have.length(0);
+    });
+
+    test("returns 404 when restaurant does not exist", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "DELETE",
+            "/restaurants/missing",
+            undefined,
+        );
+
+        expect(response.status).to.equal(404);
+        expect(response.body).to.have.property("error").that.is.a("string");
+    });
+
+    test("returns 400 when restaurant ID is empty", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "DELETE",
+            "/restaurants/%20",
+            undefined,
+        );
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");
+    });
+});
+
+
+
 describe("PUT /groups/:groupId/diners/:dinerId/preferences", () => {
     test("updates a diner's preferences", async () => {
         const service = makeService();
 
+        // Create the group first.
+        await dispatch(
+            routes,
+            service,
+            "POST",
+            "/groups",
+            validGroup,
+        );
+
+        // Update Alice's preferences.
         const response = await dispatch(
             routes,
             service,
             "PUT",
             "/groups/g1/diners/d1/preferences",
             {
-                group: validGroup,
                 preferredCuisines: ["Chinese"],
                 maxPriceLevel: 2,
                 dietaryRestrictions: [],
             },
         );
 
-        const body = response.body as {
-            id: string;
-            name: string;
-            diners: {
-                id: string;
-                name: string;
-                preferredCuisines: string[];
-                maxPriceLevel: number;
-                dietaryRestrictions: string[];
-            }[];
-        };
+        const body = response.body as typeof validGroup;
 
         expect(response.status).to.equal(200);
         expect(body.diners[0].preferredCuisines).to.deep.equal(["Chinese"]);
@@ -187,8 +378,44 @@ describe("PUT /groups/:groupId/diners/:dinerId/preferences", () => {
         expect(body.diners[1].preferredCuisines).to.deep.equal(["Italian"]);
     });
 
+    test("persists updated preferences when retrieving the group", async () => {
+        const service = makeService();
+
+        await dispatch(routes, service, "POST", "/groups", validGroup);
+
+        await dispatch(
+            routes,
+            service,
+            "PUT",
+            "/groups/g1/diners/d1/preferences",
+            {
+                preferredCuisines: ["Chinese"],
+                maxPriceLevel: 2,
+                dietaryRestrictions: [],
+            },
+        );
+
+        const response = await dispatch(
+            routes,
+            service,
+            "GET",
+            "/groups/g1",
+            undefined,
+        );
+
+        expect(response.status).to.equal(200);
+
+        const body = response.body as typeof validGroup;
+
+        expect(body.diners[0].preferredCuisines).to.deep.equal(["Chinese"]);
+        expect(body.diners[0].maxPriceLevel).to.equal(2);
+        expect(body.diners[0].dietaryRestrictions).to.deep.equal([]);
+    });
+
     test("rejects preferences for a diner not in the group", async () => {
         const service = makeService();
+
+        await dispatch(routes, service, "POST", "/groups", validGroup);
 
         const response = await dispatch(
             routes,
@@ -196,7 +423,6 @@ describe("PUT /groups/:groupId/diners/:dinerId/preferences", () => {
             "PUT",
             "/groups/g1/diners/d99/preferences",
             {
-                group: validGroup,
                 preferredCuisines: ["Chinese"],
                 maxPriceLevel: 2,
                 dietaryRestrictions: [],
@@ -204,10 +430,32 @@ describe("PUT /groups/:groupId/diners/:dinerId/preferences", () => {
         );
 
         expect(response.status).to.equal(404);
+        expect(response.body).to.have.property("error").that.is.a("string");
+    });
+
+    test("rejects updates for a group that does not exist", async () => {
+        const service = makeService();
+
+        const response = await dispatch(
+            routes,
+            service,
+            "PUT",
+            "/groups/missing/diners/d1/preferences",
+            {
+                preferredCuisines: ["Chinese"],
+                maxPriceLevel: 2,
+                dietaryRestrictions: [],
+            },
+        );
+
+        expect(response.status).to.equal(404);
+        expect(response.body).to.have.property("error").that.is.a("string");
     });
 
     test("rejects invalid diner preferences", async () => {
         const service = makeService();
+
+        await dispatch(routes, service, "POST", "/groups", validGroup);
 
         const response = await dispatch(
             routes,
@@ -215,7 +463,6 @@ describe("PUT /groups/:groupId/diners/:dinerId/preferences", () => {
             "PUT",
             "/groups/g1/diners/d1/preferences",
             {
-                group: validGroup,
                 preferredCuisines: ["Chinese"],
                 maxPriceLevel: -1,
                 dietaryRestrictions: [],
@@ -223,28 +470,10 @@ describe("PUT /groups/:groupId/diners/:dinerId/preferences", () => {
         );
 
         expect(response.status).to.equal(400);
-    });
-
-    test("rejects a group ID that does not match the URL", async () => {
-        const service = makeService();
-
-        const response = await dispatch(
-            routes,
-            service,
-            "PUT",
-            "/groups/g99/diners/d1/preferences",
-            {
-                group: validGroup,
-                preferredCuisines: ["Chinese"],
-                maxPriceLevel: 2,
-                dietaryRestrictions: [],
-            },
-        );
-
-        expect(response.status).to.equal(404);
-        expect(response.body).to.have.property("error");
+        expect(response.body).to.have.property("error").that.is.a("string");
     });
 });
+
 
 describe("POST /matches", () => {
     test("returns restaurants ranked by compatibility", async () => {

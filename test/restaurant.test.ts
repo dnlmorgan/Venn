@@ -137,4 +137,56 @@ describe("RestaurantCollection", () => {
 
 		expect(collection.findByCuisine("Italian")).toEqual([]);
 	});
+
+	it("removes an existing restaurant", () => {
+        const restaurant = new Restaurant(
+            "r1",
+            "Sushi Place",
+            ["Japanese"],
+            2,
+            4.5,
+            [],
+        );
+        const collection = new RestaurantCollection([restaurant]);
+
+        const result = collection.removeRestaurant("r1");
+
+        expect(result.ok).toBe(true);
+        expect(collection.viewRestaurants()).toEqual([]);
+    });
+
+    it("returns an error when restaurant does not exist", () => {
+        const restaurant = new Restaurant(
+            "r1",
+            "Sushi Place",
+            ["Japanese"],
+            2,
+            4.5,
+            [],
+        );
+        const collection = new RestaurantCollection([restaurant]);
+
+        const result = collection.removeRestaurant("r2");
+
+        expect(result.ok).toBe(false);
+        expect(collection.viewRestaurants()).toEqual([restaurant]);
+    });
+
+    it("returns an error when restaurant ID is empty", () => {
+        const restaurant = new Restaurant(
+            "r1",
+            "Sushi Place",
+            ["Japanese"],
+            2,
+            4.5,
+            [],
+        );
+        const collection = new RestaurantCollection([restaurant]);
+
+        const result = collection.removeRestaurant("");
+
+        expect(result.ok).toBe(false);
+        expect(collection.viewRestaurants()).toEqual([restaurant]);
+    });
 });
+

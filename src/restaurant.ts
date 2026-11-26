@@ -140,6 +140,27 @@ export class RestaurantCollection {
 		return ok(undefined);
 	}
 
+	/**
+	 * Removes a restaurant from the collection by its ID.
+	 * 
+	 * @param id The ID of the restaurant to remove.
+	 * @returns A result indicating success or failure.
+	 */
+	removeRestaurant(id: string): Result<void, string> {
+		if (id.trim() === "") {
+			return err("Restaurant ID cannot be empty.");
+		}
+
+		const index = this._restaurants.findIndex((restaurant) => restaurant.id === id);
+
+		if (index === -1) {
+			return err("Restaurant not found in the collection.");
+		}
+
+		this._restaurants.splice(index, 1);
+		return ok(undefined);
+	}
+
     /**
      * Views all restaurants in the collection.
      * 
