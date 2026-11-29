@@ -167,8 +167,6 @@ The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/202
 
 The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 
-For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
-
 ## Final Design
 
 ### Design Overview
@@ -223,3 +221,6 @@ The application currently stores restaurants and groups together in a JSON file.
 
 Another weakness is that `VennApp` currently handles navigation, user interaction, API calls, and page updates. Although the view functions are separated from the controller, adding more user stories and interface functionality could make `browser.ts` increasingly difficult to maintain. For example, adding features such as editing groups, managing multiple saved collections, or displaying more detailed matching information would introduce additional event handlers and state management. One possible improvement would be to split the controller into smaller page-specific controllers or adopt a component-based frontend framework such as React. This would allow each page and its interactions to be managed independently as the application evolves.
 
+## Demo Video
+
+[Watch the Phase 3 Demo](https://youtu.be/VLFDRNQ_-xA)
