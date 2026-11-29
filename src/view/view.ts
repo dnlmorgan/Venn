@@ -179,45 +179,65 @@ export function renderGroups(groups: GroupData[]): string {
             <h2>Create a Dining Group</h2>
 
             <form data-form="create-group">
-                <label for="group-name">Group Name</label>
-                <input
-                    id="group-name"
-                    name="groupName"
-                    type="text"
-                    placeholder="e.g. Friday Dinner"
-                    required
-                />
+                <div class="group-name-field">
+                    <label for="group-name">Group Name</label>
+                    <input
+                        id="group-name"
+                        name="groupName"
+                        type="text"
+                        placeholder="e.g. Friday Dinner"
+                        required
+                    />
+                </div>
 
                 <div id="diner-fields">
                     <div class="diner-form item-card">
-                        <h3>Diner 1</h3>
+                        <div class="diner-header">
+                            <h3>Diner 1</h3>
+                            <button
+                                type="button"
+                                class="remove-diner"
+                                data-action="remove-diner"
+                                disabled
+                            >
+                                Remove
+                            </button>
+                        </div>
 
-                        <label>Name</label>
-                        <input name="dinerName" type="text" required />
+                        <div class="diner-field">
+                            <label>Name</label>
+                            <input name="dinerName" type="text" required />
+                        </div>
 
-                        <label>Preferred Cuisines</label>
-                        <input
-                            name="preferredCuisines"
-                            type="text"
-                            placeholder="Japanese, Korean, Chinese"
-                        />
+                        <div class="diner-field">
+                            <label>Preferred Cuisines</label>
+                            <input
+                                name="preferredCuisines"
+                                type="text"
+                                placeholder="Japanese, Korean, Chinese"
+                            />
+                        </div>
 
-                        <label>Maximum Price Level (1-4)</label>
-                        <input
-                            name="maxPriceLevel"
-                            type="number"
-                            min="1"
-                            max="4"
-                            value="3"
-                            required
-                        />
+                        <div class="diner-field">
+                            <label>Maximum Price Level (1-4)</label>
+                            <input
+                                name="maxPriceLevel"
+                                type="number"
+                                min="1"
+                                max="4"
+                                value="3"
+                                required
+                            />
+                        </div>
 
-                        <label>Dietary Restrictions</label>
-                        <input
-                            name="dietaryRestrictions"
-                            type="text"
-                            placeholder="Vegetarian, Gluten-Free"
-                        />
+                        <div class="diner-field">
+                            <label>Dietary Restrictions</label>
+                            <input
+                                name="dietaryRestrictions"
+                                type="text"
+                                placeholder="Vegetarian, Gluten-Free"
+                            />
+                        </div>
                     </div>
                 </div>
 
@@ -251,29 +271,35 @@ export function renderGroupDetails(group: GroupData): string {
                 data-group-id="${escapeHtml(group.id)}"
                 data-diner-id="${escapeHtml(diner.id)}"
             >
-                <label>Preferred Cuisines</label>
-                <input
-                    name="preferredCuisines"
-                    type="text"
-                    value="${escapeHtml(diner.preferredCuisines.join(", "))}"
-                />
+                <div class="preference-field">
+                    <label>Preferred Cuisines</label>
+                    <input
+                        name="preferredCuisines"
+                        type="text"
+                        value="${escapeHtml(diner.preferredCuisines.join(", "))}"
+                    />
+                </div>
 
-                <label>Maximum Price Level (1-4)</label>
-                <input
-                    name="maxPriceLevel"
-                    type="number"
-                    min="1"
-                    max="4"
-                    value="${diner.maxPriceLevel}"
-                    required
-                />
+                <div class="preference-field">
+                    <label>Maximum Price Level (1-4)</label>
+                    <input
+                        name="maxPriceLevel"
+                        type="number"
+                        min="1"
+                        max="4"
+                        value="${diner.maxPriceLevel}"
+                        required
+                    />
+                </div>
 
-                <label>Dietary Restrictions</label>
-                <input
-                    name="dietaryRestrictions"
-                    type="text"
-                    value="${escapeHtml(diner.dietaryRestrictions.join(", "))}"
-                />
+                <div class="preference-field">
+                    <label>Dietary Restrictions</label>
+                    <input
+                        name="dietaryRestrictions"
+                        type="text"
+                        value="${escapeHtml(diner.dietaryRestrictions.join(", "))}"
+                    />
+                </div>
 
                 <button class="primary" type="submit">
                     Save Preferences
@@ -315,7 +341,7 @@ export function renderMatching(groups: GroupData[]): string {
     `).join("");
 
     return `
-        <section class="panel">
+        <section class="panel matching-panel">
             <h2>Find a Match</h2>
             <p class="muted">
                 Select a dining group to find restaurants that suit everyone's preferences.
@@ -323,15 +349,20 @@ export function renderMatching(groups: GroupData[]): string {
 
             ${
                 groups.length === 0
-                    ? `<p class="muted">No dining groups available. Create a group first!</p>`
+                    ? `
+                        <div class="matching-empty">
+                            <p>No dining groups available yet.</p>
+                            <p class="muted">Create a dining group first to discover restaurants everyone will enjoy.</p>
+                        </div>
+                    `
                     : `
-                        <form data-form="find-matches">
-                            <label for="matching-group">Select Dining Group</label>
-                            <select id="matching-group" name="groupId" required>
-                                ${groupOptions}
-                            </select>
-
-                            <br /><br />
+                        <form data-form="find-matches" class="matching-form">
+                            <div class="matching-field">
+                                <label for="matching-group">Select Dining Group</label>
+                                <select id="matching-group" name="groupId" required>
+                                    ${groupOptions}
+                                </select>
+                            </div>
 
                             <button class="primary" type="submit">
                                 Find Matches
@@ -351,32 +382,78 @@ export function renderMatching(groups: GroupData[]): string {
  */
 export function renderMatches(matches: MatchData[]): string {
     const matchCards = matches.length === 0
-        ? `<p class="muted">No compatible restaurants found for this group.</p>`
+        ? `
+            <div class="matching-empty">
+                <h3>No compatible restaurants found</h3>
+                <p class="muted">
+                    Try updating your group's preferences or adding more restaurants to your collection.
+                </p>
+            </div>
+        `
         : `
-            <div class="item-list">
-                ${matches.map((match) => `
-                    <div class="item-card">
-                        <h3>${escapeHtml(match.restaurant.name)}</h3>
-                        <p class="muted">
-                            ${escapeHtml(match.restaurant.cuisines.join(", "))}
-                        </p>
-                        <p>Compatibility: ${(match.score * 100).toFixed(1)}%</p>
-                        <p>Price level: ${match.restaurant.priceLevel}/4</p>
-                        <p>Rating: ${match.restaurant.rating}/5</p>
-                        <p>
-                            Dietary options:
-                            ${escapeHtml(match.restaurant.dietaryOptions.join(", ") || "None")}
-                        </p>
-                    </div>
-                `).join("")}
+            <div class="item-list matching-results">
+                ${matches.map((match, index) => {
+                    const percentage = (match.score * 100).toFixed(1);
+
+                    return `
+                        <div class="item-card match-card">
+                            <div class="match-card-header">
+                                <span class="match-rank">#${index + 1}</span>
+                                ${index === 0
+                                    ? '<span class="best-match">Best Match</span>'
+                                    : ''
+                                }
+                            </div>
+
+                            <h3>${escapeHtml(match.restaurant.name)}</h3>
+
+                            <p class="muted match-cuisine">
+                                ${escapeHtml(match.restaurant.cuisines.join(", "))}
+                            </p>
+
+                            <div class="compatibility-section">
+                                <div class="compatibility-label">
+                                    <span>Compatibility</span>
+                                    <strong>${percentage}%</strong>
+                                </div>
+                                <div class="compatibility-track">
+                                    <div
+                                        class="compatibility-fill"
+                                        style="width: ${percentage}%"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="match-details">
+                                <p>
+                                    <span>Price level</span>
+                                    <strong>${match.restaurant.priceLevel}/4</strong>
+                                </p>
+                                <p>
+                                    <span>Rating</span>
+                                    <strong>${match.restaurant.rating}/5</strong>
+                                </p>
+                                <p>
+                                    <span>Dietary options</span>
+                                    <strong>${escapeHtml(match.restaurant.dietaryOptions.join(", ") || "None")}</strong>
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }).join("")}
             </div>
         `;
 
     return `
-        <section class="panel">
+        <section class="panel matching-results-panel">
             <h2>Matching Results</h2>
+            <p class="muted">
+                Here are the restaurants ranked by compatibility with your group.
+            </p>
+
             ${matchCards}
-            <button data-action="back-to-matching">
+
+            <button class="back-button" data-action="back-to-matching">
                 ← Back to Matching
             </button>
         </section>

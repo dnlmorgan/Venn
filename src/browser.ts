@@ -170,22 +170,51 @@ class VennApp {
         dinerForm.className = "diner-form item-card";
 
         dinerForm.innerHTML = `
-            <h3>Diner ${dinerNumber}</h3>
+            <div class="diner-header">
+                <h3>Diner ${dinerNumber}</h3>
+                <button
+                    type="button"
+                    class="remove-diner"
+                    data-action="remove-diner"
+                >
+                    Remove
+                </button>
+            </div>
 
-            <label>Name</label>
-            <input name="dinerName" type="text" required />
+            <div class="diner-field">
+                <label>Name</label>
+                <input name="dinerName" type="text" required />
+            </div>
 
-            <label>Preferred Cuisines</label>
-            <input name="preferredCuisines" type="text"
-                placeholder="Japanese, Korean, Chinese" />
+            <div class="diner-field">
+                <label>Preferred Cuisines</label>
+                <input
+                    name="preferredCuisines"
+                    type="text"
+                    placeholder="Japanese, Korean, Chinese"
+                />
+            </div>
 
-            <label>Maximum Price Level (1-4)</label>
-            <input name="maxPriceLevel" type="number"
-                min="1" max="4" value="3" required />
+            <div class="diner-field">
+                <label>Maximum Price Level (1-4)</label>
+                <input
+                    name="maxPriceLevel"
+                    type="number"
+                    min="1"
+                    max="4"
+                    value="3"
+                    required
+                />
+            </div>
 
-            <label>Dietary Restrictions</label>
-            <input name="dietaryRestrictions" type="text"
-                placeholder="Vegetarian, Gluten-Free" />
+            <div class="diner-field">
+                <label>Dietary Restrictions</label>
+                <input
+                    name="dietaryRestrictions"
+                    type="text"
+                    placeholder="Vegetarian, Gluten-Free"
+                />
+            </div>
         `;
 
         dinerFields.append(dinerForm);
@@ -310,6 +339,46 @@ class VennApp {
      */
     private renderGroupsPage(groups: GroupData[]): void {
         this.app.innerHTML = renderGroups(groups);
+
+        const dinerFields = this.app.querySelector<HTMLElement>(
+            "#diner-fields",
+        );
+
+        dinerFields?.addEventListener("click", (event) => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const removeButton = event.target.closest<HTMLButtonElement>(
+                '[data-action="remove-diner"]',
+            );
+
+            if (!removeButton || removeButton.disabled) {
+                return;
+            }
+
+            const dinerCard = removeButton.closest(".diner-form");
+
+            dinerCard?.remove();
+
+            // Update diner numbers and prevent removing the first diner.
+            const dinerCards = dinerFields.querySelectorAll(".diner-form");
+
+            dinerCards.forEach((card, index) => {
+                const heading = card.querySelector("h3");
+                const button = card.querySelector<HTMLButtonElement>(
+                    '[data-action="remove-diner"]',
+                );
+
+                if (heading) {
+                    heading.textContent = `Diner ${index + 1}`;
+                }
+
+                if (button) {
+                    button.disabled = index === 0;
+                }
+            });
+        });
 
         const addDinerButton = this.app.querySelector<HTMLButtonElement>(
             '[data-action="add-diner"]',
