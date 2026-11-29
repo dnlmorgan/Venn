@@ -56,7 +56,7 @@ Based on this feedback, I designed Venn to let groups maintain a collection of r
 
 #### Success Criteria
 
-* Given a group containing a diner with a maximum budget of $30, when I change that diner's maximum budget to $25, then the diner's preferences contain a maximum budget of $25.
+* Given a group containing a diner with a maximum price level of 3, when I change that diner's maximum price level to 2, then the diner's preferences contain a maximum price level of 2.
 * Given a group containing a diner who prefers Japanese cuisine, when I add Korean cuisine to that diner's preferred cuisines, then both Japanese and Korean are included in the diner's preferences.
 * Given a group containing multiple diners, when I update one diner's preferences, then the other diners' preferences remain unchanged.
 * Given a diner with dietary restrictions, when I update their dietary restrictions, then the new restrictions are used by subsequent restaurant-matching operations.
