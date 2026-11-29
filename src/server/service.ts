@@ -37,6 +37,9 @@ export type AppService = {
 
 /**
  * Checks whether a value is an array containing only strings.
+ *
+ * @param value The value to check.
+ * @returns True if the value is an array of strings, false otherwise.
  */
 function isStringArray(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -262,9 +265,10 @@ async function loadGroups(filePath: string): Promise<Result<Group[], string>> {
 
 /**
  * Creates an application service with a restaurant collection and save path.
- * 
+ *
  * @param collection Initial restaurant collection.
- * @param filePath Path to save the restaurant collection.
+ * @param filePath Path to save the application data.
+ * @param groups Initial dining groups; defaults to an empty array.
  * @returns The application service.
  */
 export function createAppService(

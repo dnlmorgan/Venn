@@ -141,7 +141,8 @@ describe("renderMatches", () => {
         expect(html).toContain("Sushi House");
         expect(html).toContain("90.0%");
         expect(html).toContain("Japanese");
-        expect(html).toContain("Price level: 2/4");
+        expect(html).toContain("<span>Price level</span>");
+        expect(html).toContain("<strong>2/4</strong>");
         expect(html).toContain('data-action="back-to-matching"');
     });
 

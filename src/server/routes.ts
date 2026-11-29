@@ -122,6 +122,11 @@ function getRestaurants(_request: HttpRequest, service: AppService): HttpRespons
 
 /**
  * Handles POST /groups by validating and creating a new group.
+ *
+ * @param request Incoming request containing group data.
+ * @param service Application service containing the dining groups.
+ * @returns A 201 response with the created group, or an error response
+ * if the request is invalid, the group already exists, or saving fails.
  */
 async function createGroup(request: HttpRequest, service: AppService): Promise<HttpResponse> {
 	const body = request.body;

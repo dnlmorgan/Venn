@@ -1,7 +1,7 @@
 # Venn
 ## Different Tastes. One Table.
 
-Venn is a restaurant decision-making application for groups of friends, classmates, or family members who have trouble agreeing where to eat. Users can maintain a collection of restaurants and create groups whose members have different preferences and constraints, such as preferred cuisines, maximum budget, minimum rating, and dietary requirements.
+Venn is a restaurant decision-making application for groups of friends, classmates, or family members who have trouble agreeing where to eat. Users can maintain a collection of restaurants and create groups whose members have different preferences and constraints, such as preferred cuisines, maximum budget, and dietary requirements.
 
 The application helps groups make decisions by finding restaurants that satisfy the group's shared constraints and identifying how well each restaurant matches the members' preferences. This is useful because choosing a restaurant for a group often requires balancing several people's requirements at once rather than simply finding a restaurant that one person likes.
 
@@ -63,7 +63,7 @@ Based on this feedback, I designed Venn to let groups maintain a collection of r
 
 #### Error Criteria
 
-* Given a diner, when I attempt to set their maximum budget to a negative amount, then the operation reports an error and their previous budget remains unchanged.
+* Given a diner, when I attempt to set their maximum budget to a price level outside 1-4, then the operation reports an error and their previous budget remains unchanged.
 * Given a group, when I attempt to update the preferences of a diner who is not a member of the group, then the operation reports an error and the group remains unchanged.
 
 ### Story 4: Find Restaurant Matches
@@ -74,7 +74,7 @@ Based on this feedback, I designed Venn to let groups maintain a collection of r
 
 #### Success Criteria
 
-* Given a group whose members have maximum budgets of $25, and a restaurant collection containing restaurants both within and above those budgets, when I find matching restaurants, then restaurants that exceed any member's maximum budget are excluded.
+* Given a group whose members have maximum price levels of 3, and a restaurant collection containing restaurants both within and above those budgets, when I find matching restaurants, then restaurants that exceed any member's maximum price level are excluded.
 * Given a group containing a member with a dietary restriction, when I find matching restaurants, then restaurants that do not provide a suitable option for that restriction are excluded.
 * Given a group whose members prefer different cuisines, when I find matching restaurants, then a restaurant is included when it satisfies the group's required constraints and matches at least one member's preferred cuisine.
 * Given a group and restaurant collection containing several matching restaurants, when I find matches, then the results are ordered from highest group compatibility to lowest group compatibility.
@@ -130,7 +130,7 @@ Based on this feedback, I designed Venn to let groups maintain a collection of r
 #### Success Criteria
 
 * Given no existing group, when I create a group with a valid name and at least one diner, then the group is created with the supplied members.
-* Given a group being created, when I add multiple diners with different cuisine preferences, budgets, and dietary restrictions, then each diner's information is stored correctly.
+* Given a group being created, when I add multiple diners with different cuisine preferences, maximum price levels, and dietary restrictions, then each diner's information is stored correctly.
 * Given an existing group, when I create another group with a different ID, then both groups remain available.
 * Given a group containing multiple diners, when I view the group, then I can see all its members and their preferences.
 
