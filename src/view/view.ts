@@ -55,7 +55,7 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
                     <article class="item-card restaurant-card" data-restaurant-card data-search="${escapeHtml(`${restaurant.name} ${restaurant.cuisines.join(" ")} ${restaurant.dietaryOptions.join(" ")}`.toLowerCase())}">
                         <div class="restaurant-card-top">
                             <div class="restaurant-mark" aria-hidden="true">${escapeHtml(restaurant.name.trim().charAt(0).toUpperCase())}</div>
-                            <button class="remove-restaurant" type="button" aria-label="Remove ${escapeHtml(restaurant.name)}" data-action="remove-restaurant" data-id="${escapeHtml(restaurant.id)}"><span aria-hidden="true">···</span></button>
+                            <button class="remove-restaurant" type="button" aria-label="Remove ${escapeHtml(restaurant.name)}" title="Remove restaurant" data-action="remove-restaurant" data-id="${escapeHtml(restaurant.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6"/></svg></button>
                         </div>
                         <h3>${escapeHtml(restaurant.name)}</h3>
                         <p class="muted restaurant-cuisines">
@@ -163,28 +163,27 @@ export function renderGroups(groups: GroupData[]): string {
     const groupList = groups.length === 0
         ? `<p class="muted">No dining groups yet. Create one below!</p>`
         : `
-            <div class="item-list">
+            <div class="item-list group-list">
                 ${groups.map((group) => `
-                    <div class="item-card">
+                    <article class="item-card group-card">
+                        <div class="group-card-heading"><span class="group-mark" aria-hidden="true">${escapeHtml(group.name.trim().charAt(0).toUpperCase())}</span><span class="group-count">${group.diners.length} ${group.diners.length === 1 ? "person" : "people"}</span></div>
                         <h3>${escapeHtml(group.name)}</h3>
-                        <p class="muted">${group.diners.length} diner(s)</p>
-
                         <button
-                            class="primary"
+                            class="group-open"
                             data-action="view-group"
                             data-id="${escapeHtml(group.id)}"
                         >
-                            View Details
+                            Open group <span aria-hidden="true">↗</span>
                         </button>
-                    </div>
+                    </article>
                 `).join("")}
             </div>
         `;
 
     return `
         ${pageIntro("YOUR PEOPLE", "Make room at the table.", "Add everyone’s tastes once. Venn will find the overlap when it’s time to choose.", `${groups.length} ${groups.length === 1 ? "group" : "groups"}`)}
-        <section class="panel">
-            <h2>Your Dining Groups</h2>
+        <section class="panel groups-panel">
+            <div class="section-heading"><div><p class="eyebrow">YOUR TABLES</p><h2>Your dining groups</h2><p class="muted">Pick a table to see everyone’s tastes.</p></div><span class="collection-count">${groups.length} ${groups.length === 1 ? "group" : "groups"}</span></div>
             ${groupList}
         </section>
 

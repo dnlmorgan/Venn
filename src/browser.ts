@@ -178,7 +178,7 @@ class VennApp {
         if (!result.ok) {
             if (button) {
                 button.disabled = false;
-                button.textContent = "Remove";
+                button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6"/></svg>';
             }
             this.showMessage(result.error, "error");
             return;

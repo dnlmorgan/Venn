@@ -1129,9 +1129,27 @@
 			.restaurant-cuisines { min-height: 18px; margin: 0 0 11px; color: #898795; font-size: 11px; }
 			.restaurant-facts { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #f0f0f4; color: #514d5d; font-size: 11px; }
 			.restaurant-rating > span:first-child { color: #efa947; }
-			.remove-restaurant { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid #ebebf0; border-radius: 7px; background: #fff; color: #777788; cursor: pointer; }
-			.remove-restaurant span { transform: translateY(-3px); font-size: 17px; letter-spacing: 1px; }
+			.remove-restaurant { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #9694a0; cursor: pointer; transition: color .16s ease, background .16s ease, border-color .16s ease; }
+			.remove-restaurant svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 			.remove-restaurant:hover:not(:disabled) { border-color: #f2d0cc; background: #fff6f5; color: #c24b40; }
+			.remove-restaurant:disabled { opacity: .55; cursor: wait; }
+			.groups-panel { padding: 4px 0 0; border: 0; background: transparent; box-shadow: none; }
+			.groups-panel .section-heading { margin-bottom: 13px; }
+			.group-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+			.group-card { min-width: 0; padding: 15px 16px 13px; border: 1px solid #e8e7ed; border-radius: 11px; background: rgba(255,255,255,.78); box-shadow: none; }
+			.group-list .group-card:hover { transform: translateY(-1px); border-color: #d8d5ef; background: #fff; box-shadow: 0 7px 18px rgba(46,42,81,.05); }
+			.group-card-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+			.group-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; background: #efedff; color: #6455df; font-size: 13px; font-weight: 700; }
+			.group-count { color: #888694; font-size: 10px; font-weight: 550; }
+			.group-card h3 { overflow: hidden; margin: 0 0 12px; color: #292833; font-size: 15px; font-weight: 680; letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
+			.group-open { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #6252dc; font: inherit; font-size: 10px; font-weight: 680; cursor: pointer; }
+			.group-open span { transition: transform .16s ease; }
+			.group-open:hover span { transform: translate(2px, -2px); }
+			.group-open:focus-visible { outline: 2px solid #887ce8; outline-offset: 4px; border-radius: 2px; }
+			.restaurant-card { min-height: 134px; padding: 13px; border-radius: 10px; }
+			.restaurant-card-top { margin-bottom: 9px; }
+			.restaurant-cuisines { margin-bottom: 9px; }
+			.restaurant-facts { padding-top: 7px; }
 			.dietary-tags { gap: 5px; margin-top: 9px; }
 			.dietary-tags span { padding: 3px 6px; border: 1px solid #ecebf1; border-radius: 5px; background: #faf9fc; color: #6d6877; font-size: 9px; }
 			.restaurant-empty { padding: 28px 18px; border: 1px dashed #dad9e4; border-radius: 10px; background: #fbfbfd; text-align: center; }
@@ -1185,6 +1203,7 @@
 				.intro-action { margin: 0; }
 				.panel { padding: 16px; }
 				.item-list { grid-template-columns: 1fr; }
+				.group-list { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 				.product-dialog { padding: 18px; }
 				.product-form { grid-template-columns: 1fr; }
 				.product-form .form-field-wide, .dialog-actions { grid-column: 1; }
@@ -1220,6 +1239,6 @@
 			</div>
 		</div>
 
-		<script src="/app.js?v=venn-rebrand-one-table" defer></script>
+		<script src="/app.js?v=venn-card-polish" defer></script>
 	</body>
 </html>
