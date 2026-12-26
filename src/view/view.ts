@@ -16,6 +16,7 @@ function escapeHtml(value: string): string {
 }
 
 function pageIntro(kicker: string, title: string, description: string, badge: string, action?: string): string {
+    const actionName = action === "Add a restaurant" ? "open-add-restaurant" : action === "Add a dining group" ? "open-add-group" : "";
     return `
         <section class="page-intro">
             <div class="intro-copy">
@@ -24,7 +25,7 @@ function pageIntro(kicker: string, title: string, description: string, badge: st
                 <p>${escapeHtml(description)}</p>
             </div>
             <span class="intro-badge">${escapeHtml(badge)}</span>
-            ${action ? `<button class="intro-action" type="button" data-action="${escapeHtml(action === "Add a restaurant" ? "open-add-restaurant" : "open-add-group")}"><span aria-hidden="true">+</span>${escapeHtml(action)}</button>` : ""}
+            ${actionName ? `<button class="intro-action" type="button" data-action="${actionName}"><span aria-hidden="true">+</span>${escapeHtml(action ?? "")}</button>` : ""}
         </section>
     `;
 }
@@ -161,7 +162,7 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
  */
 export function renderGroups(groups: GroupData[]): string {
     const groupList = groups.length === 0
-        ? `<p class="muted">No dining groups yet. Create one below!</p>`
+        ? `<div class="group-empty"><p class="muted">No tables yet. Start one and invite everyone’s taste into the mix.</p><button class="primary" type="button" data-action="open-add-group">Create a dining group</button></div>`
         : `
             <div class="item-list group-list">
                 ${groups.map((group) => `
@@ -181,18 +182,21 @@ export function renderGroups(groups: GroupData[]): string {
         `;
 
     return `
-        ${pageIntro("YOUR PEOPLE", "Make room at the table.", "Add everyone’s tastes once. Venn will find the overlap when it’s time to choose.", `${groups.length} ${groups.length === 1 ? "group" : "groups"}`)}
+        ${pageIntro("YOUR PEOPLE", "Make room at the table.", "Add everyone’s tastes once. Venn will find the overlap when it’s time to choose.", `${groups.length} ${groups.length === 1 ? "group" : "groups"}`, "Add a dining group")}
         <section class="panel groups-panel">
             <div class="section-heading"><div><p class="eyebrow">YOUR TABLES</p><h2>Your dining groups</h2><p class="muted">Pick a table to see everyone’s tastes.</p></div><span class="collection-count">${groups.length} ${groups.length === 1 ? "group" : "groups"}</span></div>
             ${groupList}
         </section>
 
-        <section class="panel group-create-panel">
-            <div class="section-heading"><div><p class="eyebrow">START A TABLE</p><h2>Create a dining group</h2><p class="muted">Add the people you usually eat with. You can tune preferences later.</p></div></div>
-
+        <dialog class="product-dialog group-dialog" data-dialog="add-group" aria-labelledby="add-group-title">
+            <div class="dialog-heading">
+                <div><p class="eyebrow">START A TABLE</p><h2 id="add-group-title">Create a dining group</h2><p class="muted">Add the people you usually eat with. You can tune preferences later.</p></div>
+                <button class="dialog-close" type="button" data-action="close-add-group" aria-label="Close dialog">×</button>
+            </div>
+            <p class="dialog-message" data-dialog-message role="alert" hidden></p>
             ${curatedList("cuisine-options", cuisines)}
             ${curatedList("dietary-options", dietaryChoices)}
-            <form data-form="create-group">
+            <form data-form="create-group" class="product-form group-product-form">
                 <div class="group-name-field">
                     <label for="group-name">Group Name</label>
                     <input
@@ -253,17 +257,9 @@ export function renderGroups(groups: GroupData[]): string {
                     </div>
                 </div>
 
-                <button type="button" data-action="add-diner">
-                    + Add Another Diner
-                </button>
-
-                <br /><br />
-
-                <button class="primary" type="submit">
-                    Create Group
-                </button>
+                <div class="group-form-actions"><button class="add-diner-action" type="button" data-action="add-diner"><span aria-hidden="true">+</span> Add another person</button><div class="dialog-actions"><button class="secondary-button" type="button" data-action="close-add-group">Cancel</button><button class="primary" type="submit">Create group</button></div></div>
             </form>
-        </section>
+        </dialog>
     `;
 }
 

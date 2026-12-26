@@ -398,6 +398,24 @@ class VennApp {
     private renderGroupsPage(groups: GroupData[]): void {
         this.app.innerHTML = renderGroups(groups);
 
+        const addDialog = this.app.querySelector<HTMLDialogElement>("[data-dialog='add-group']");
+        this.app.querySelectorAll<HTMLButtonElement>("[data-action='open-add-group']").forEach((button) => {
+            button.addEventListener("click", () => {
+                const message = addDialog?.querySelector<HTMLElement>("[data-dialog-message]");
+                if (message) {
+                    message.hidden = true;
+                    message.textContent = "";
+                }
+                addDialog?.showModal();
+            });
+        });
+        this.app.querySelectorAll<HTMLButtonElement>("[data-action='close-add-group']").forEach((button) => {
+            button.addEventListener("click", () => addDialog?.close());
+        });
+        addDialog?.addEventListener("click", (event) => {
+            if (event.target === addDialog) addDialog.close();
+        });
+
         const dinerFields = this.app.querySelector<HTMLElement>(
             "#diner-fields",
         );
@@ -506,10 +524,17 @@ class VennApp {
         const result = await createGroup(group);
 
         if (!result.ok) {
-            this.showMessage(result.error, "error");
+            const message = this.app.querySelector<HTMLElement>("[data-dialog='add-group'] [data-dialog-message]");
+            if (message) {
+                message.textContent = result.error;
+                message.hidden = false;
+            } else {
+                this.showMessage(result.error, "error");
+            }
             return;
         }
 
+        this.app.querySelector<HTMLDialogElement>("[data-dialog='add-group']")?.close();
         await this.showGroups();
         this.showMessage("Dining group created successfully!", "success");
     }
