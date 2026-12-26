@@ -17,7 +17,7 @@ const baseRoutes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/groups/:groupId", handler: getGroup },
 	{ method: "GET", pattern: "/groups", handler: getGroups },
 	{ method: "DELETE", pattern: "/restaurants/:restaurantId", handler: removeRestaurant },
-	{ method: "POST", pattern: "/restaurants/:restaurantId/remove", handler: removeRestaurant },
+	{ method: "POST", pattern: "/restaurants/remove", handler: removeRestaurantAction },
 	{ method: "PUT", pattern: "/groups/:groupId/diners/:dinerId/preferences", handler: updatePreferences },
 	{ method: "POST", pattern: "/matches", handler: getMatches },
 ];
@@ -267,6 +267,18 @@ async function removeRestaurant(request: HttpRequest, service: AppService): Prom
 	}
 
 	return respond(200, { message: "Restaurant removed successfully." });
+}
+
+/** Handles the Vercel-friendly POST /restaurants/remove action. */
+async function removeRestaurantAction(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	if (typeof request.body !== "object" || request.body === null || Array.isArray(request.body)) {
+		return fail(400, "Request body must contain a restaurant ID.");
+	}
+	const id = (request.body as Record<string, unknown>).id;
+	if (typeof id !== "string") {
+		return fail(400, "Request body must contain a restaurant ID.");
+	}
+	return await removeRestaurant({ ...request, params: { ...request.params, restaurantId: id } }, service);
 }
 
 /**
