@@ -944,6 +944,114 @@
 				.item-list { grid-template-columns: 1fr; }
 				form[data-form="add-restaurant"] { grid-template-columns: 1fr; }
 			}
+
+			/* Venn v2 — a brighter identity with a compact product layout */
+			:root {
+				--ink: #24202d;
+				--muted-ink: #76717d;
+				--line: #e8e4e8;
+				--green: #5b4ce6;
+				--green-soft: #f0edff;
+				--lime: #ff7059;
+				--paper: #f6f5f7;
+			}
+			body { background: #f6f5f7; color: var(--ink); }
+			.site-header { min-height: 70px; padding: 10px max(6vw, calc((100vw - 1120px) / 2)); background: #fff; color: var(--ink); border-bottom: 1px solid #ece9ed; }
+			.brand { gap: 9px; }
+			.brand-mark { width: 34px; height: 34px; border-radius: 11px; background: #5b4ce6; color: #fff; font-family: inherit; font-size: 20px; letter-spacing: -.08em; padding: 0 2px 2px 0; }
+			.brand-name { color: var(--ink); font-size: 22px; font-weight: 760; letter-spacing: -.06em; }
+			.brand-name span { color: #ff7059; }
+			.brand-line { color: #77717e; font-size: 10px; letter-spacing: .1em; }
+			.brand-line i { color: #ff7059; }
+			.demo-badge { border-color: #e9e5ec; color: #615b69; background: #faf9fb; }
+			.demo-badge span { background: #ff7059; box-shadow: 0 0 0 3px rgba(255,112,89,.12); }
+			nav { min-height: 52px; padding: 6px max(6vw, calc((100vw - 1120px) / 2)); background: #fff; border-bottom-color: #ece9ed; box-shadow: 0 2px 8px rgba(36,32,45,.025); }
+			nav button { border-radius: 8px; color: #716b78; font-size: 12px; font-weight: 620; }
+			nav button.active { background: #f0edff; color: #5042d0; }
+			nav button:hover:not(.active) { color: #5042d0; background: #f8f7fb; }
+			main { max-width: 1120px; margin-top: 23px; }
+			.page-intro { display: flex; min-height: 145px; align-items: center; justify-content: flex-start; gap: 18px; margin-bottom: 14px; padding: 23px 25px; border: 1px solid #e8e4ed; border-radius: 13px; background: #fff; color: var(--ink); box-shadow: 0 3px 12px rgba(41,35,53,.035); }
+			.page-intro::after { display: none; }
+			.page-intro .intro-copy { max-width: 700px; }
+			.page-intro .eyebrow { margin-bottom: 7px; color: #6050dc; font-size: 10px; font-weight: 740; letter-spacing: .12em; }
+			.page-intro h2 { margin: 0 0 5px; color: #24202d; font-family: inherit; font-size: clamp(25px, 3vw, 31px); font-weight: 710; line-height: 1.16; letter-spacing: -.045em; }
+			.page-intro .intro-copy > p:last-child { margin: 0; max-width: 640px; color: #77717d; font-size: 13px; }
+			.intro-badge { position: static; flex: 0 0 auto; margin-left: auto; padding: 6px 10px; border: 1px solid #e8e4ed; border-radius: 7px; background: #faf9fc; color: #665f6d; font-size: 11px; font-weight: 650; }
+			.intro-action { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 9px; min-height: 40px; margin-left: auto; padding: 0 15px; border: 0; border-radius: 8px; background: #5b4ce6; color: #fff; font-size: 12px; font-weight: 680; cursor: pointer; }
+			.intro-action span { font-size: 20px; font-weight: 400; line-height: 1; }
+			.intro-action:hover { background: #4c3fd0; }
+			.page-intro:has(.intro-action) .intro-badge { display: none; }
+			.panel { margin-bottom: 14px; padding: 21px; border: 1px solid #e8e5ea; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(41,35,53,.025); }
+			.panel h2 { margin: 0 0 5px; color: #292431; font-family: inherit; font-size: 19px; font-weight: 690; letter-spacing: -.025em; }
+			.panel h3 { font-family: inherit; font-size: 14px; font-weight: 650; }
+			.eyebrow { color: #726b7a; }
+			.section-heading { margin-bottom: 15px; }
+			.section-heading h2 { margin-bottom: 3px; font-size: 19px; }
+			.section-heading p.muted { font-size: 12px; }
+			.collection-count { border-color: #e6e2f2; background: #f6f4ff; color: #5748d4; }
+			.restaurant-search { max-width: 420px; margin-bottom: 14px; border-color: #e7e4ea; border-radius: 8px; background: #fff; }
+			.restaurant-search:focus-within { border-color: #897eea; box-shadow: 0 0 0 3px rgba(91,76,230,.1); }
+			.restaurant-search input { min-height: 38px; font-size: 12px; }
+			.item-list { grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+			.restaurant-card { min-height: 154px; padding: 15px; border-color: #e8e5ea; border-radius: 11px; background: #fff; }
+			.item-list .item-card:hover { transform: translateY(-1px); border-color: #d5d0f3; box-shadow: 0 7px 16px rgba(49,42,76,.06); }
+			.restaurant-card-top { margin-bottom: 12px; }
+			.restaurant-mark { width: 34px; height: 34px; border: 0; border-radius: 10px; background: #f0edff; color: #5848d5; font-family: inherit; font-size: 15px; }
+			.restaurant-card h3 { margin-bottom: 2px; color: #292431; font-family: inherit; font-size: 15px; font-weight: 680; }
+			.restaurant-cuisines { margin-bottom: 12px; color: #77717d; font-size: 12px; }
+			.restaurant-facts { padding-top: 9px; border-top-color: #efedf1; color: #4b4553; font-size: 12px; }
+			.restaurant-rating > span:first-child { color: #f2a744; }
+			.restaurant-price { letter-spacing: .03em; }
+			.remove-restaurant { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid #ece9ef; border-radius: 7px; background: #fff; color: #77717d; line-height: 1; }
+			.remove-restaurant span { transform: translateY(-3px); font-size: 18px; letter-spacing: 1px; }
+			.remove-restaurant:hover:not(:disabled) { border-color: #f2c9c3; background: #fff4f2; color: #ce4d3d; text-decoration: none; }
+			.dietary-tags span { border: 1px solid #eae7f0; background: #faf9fc; color: #625b6b; }
+			.restaurant-empty { padding: 30px 18px; border: 1px dashed #dcd8e4; border-radius: 10px; background: #fbfafd; }
+			.restaurant-empty h3 { margin-top: 10px; font-size: 16px; }
+			.restaurant-empty p { margin: 0 auto 15px; max-width: 380px; font-size: 12px; }
+			.empty-icon { background: #f0edff; color: #5b4ce6; }
+			button.primary { min-height: 39px; border: 0; border-radius: 8px; background: #5b4ce6; color: #fff; font-size: 12px; font-weight: 680; }
+			button.primary:hover { background: #4c3fd0; }
+			button.secondary-button { min-height: 39px; padding: 0 14px; border: 1px solid #e4e1e8; border-radius: 8px; background: #fff; color: #5e5865; font-size: 12px; font-weight: 620; cursor: pointer; }
+			input, select { min-height: 40px; border: 1px solid #dedbe3; border-radius: 7px; background: #fff; color: #292431; font-size: 13px; }
+			input:focus, select:focus { border-color: #897eea; box-shadow: 0 0 0 3px rgba(91,76,230,.1); }
+			.product-dialog { width: min(560px, calc(100vw - 28px)); max-width: none; max-height: min(88vh, 760px); overflow-y: auto; padding: 23px; border: 1px solid #e7e3eb; border-radius: 15px; background: #fff; color: var(--ink); box-shadow: 0 24px 80px rgba(25,20,35,.24); }
+			.product-dialog::backdrop { background: rgba(31,27,39,.48); backdrop-filter: blur(3px); }
+			.dialog-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 19px; }
+			.dialog-heading h2 { margin: 0 0 4px; font-family: inherit; font-size: 22px; font-weight: 700; letter-spacing: -.035em; }
+			.dialog-heading p.muted { margin: 0; font-size: 12px; }
+			.dialog-close { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border: 1px solid #ebe8ef; border-radius: 8px; background: #fff; color: #716b78; font-size: 21px; line-height: 1; cursor: pointer; }
+			.product-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+			.product-form > div:not(.dialog-actions) { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+			.product-form label { color: #4d4755; font-size: 11px; font-weight: 670; }
+			.product-form br { display: none; }
+			.product-form .form-field-wide, .dialog-actions { grid-column: 1 / -1; }
+			.dialog-actions { display: flex; justify-content: flex-end; align-items: center; gap: 9px; margin-top: 4px; padding-top: 15px; border-top: 1px solid #efedf1; }
+			.dialog-message { margin: 0 0 14px; padding: 9px 11px; border-radius: 7px; background: #fff1ef; color: #a43d31; font-size: 12px; }
+			.match-card { border-color: #e8e5ea; }
+			.best-match { background: #f0edff; color: #5142ce; }
+			.compatibility-fill { background: #7061eb; }
+			.compatibility-track { background: #eeecf2; }
+			.matching-empty { background: #faf9fc; }
+
+			@media (max-width: 640px) {
+				.site-header { min-height: 60px; padding: 9px 14px; }
+				.brand-line, .demo-badge { display: none; }
+				nav { padding: 5px 8px; }
+				main { margin-top: 13px; padding: 0 12px; }
+				.page-intro { display: block; min-height: 0; padding: 18px; }
+				.page-intro h2 { max-width: none; font-size: 24px; }
+				.page-intro .intro-copy > p:last-child { font-size: 12px; }
+				.page-intro .intro-badge { display: inline-flex; margin: 12px 0 0; }
+				.page-intro:has(.intro-action) .intro-badge { display: none; }
+				.intro-action { min-height: 37px; margin: 15px 0 0; }
+				.panel { padding: 16px; }
+				.item-list { grid-template-columns: 1fr; }
+				.product-dialog { padding: 19px; }
+				.product-form { grid-template-columns: 1fr; }
+				.product-form .form-field-wide, .dialog-actions { grid-column: auto; }
+				.dialog-actions { grid-column: 1; }
+			}
 		</style>
 	</head>
 
@@ -951,8 +1059,8 @@
 		<a class="skip-link" href="#app">Skip to content</a>
 		<header class="site-header">
 			<a class="brand" href="/" aria-label="Venn home"><span class="brand-mark">v.</span><span class="brand-name">venn<span>.</span></span></a>
-			<p class="brand-line">GOOD FOOD <i>•</i> BETTER TOGETHER</p>
-			<span class="demo-badge"><span></span> COMMUNITY TABLE</span>
+			<p class="brand-line">EAT WELL <i>•</i> DECIDE TOGETHER</p>
+			<span class="demo-badge"><span></span> PUBLIC DEMO</span>
 		</header>
 
 		<nav aria-label="Main navigation">
@@ -965,6 +1073,6 @@
 			<p>Loading Venn...</p>
 		</main>
 
-		<script src="/app.js?v=venn-clean-ui" defer></script>
+		<script src="/app.js?v=venn-v2" defer></script>
 	</body>
 </html>

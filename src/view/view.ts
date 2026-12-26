@@ -15,7 +15,7 @@ function escapeHtml(value: string): string {
         .replaceAll("'", "&#39;");
 }
 
-function pageIntro(kicker: string, title: string, description: string, badge: string): string {
+function pageIntro(kicker: string, title: string, description: string, badge: string, action?: string): string {
     return `
         <section class="page-intro">
             <div class="intro-copy">
@@ -24,6 +24,7 @@ function pageIntro(kicker: string, title: string, description: string, badge: st
                 <p>${escapeHtml(description)}</p>
             </div>
             <span class="intro-badge">${escapeHtml(badge)}</span>
+            ${action ? `<button class="intro-action" type="button" data-action="${escapeHtml(action === "Add a restaurant" ? "open-add-restaurant" : "open-add-group")}"><span aria-hidden="true">+</span>${escapeHtml(action)}</button>` : ""}
         </section>
     `;
 }
@@ -39,10 +40,6 @@ function priceOptions(selected?: number): string {
     return [1, 2, 3, 4].map((level) => `<option value="${level}" ${selected === level ? "selected" : ""}>${level} · ${"$".repeat(level)}${[" · Budget", " · Casual", " · Special", " · Fine dining"][level - 1]}</option>`).join("");
 }
 
-function ratingOptions(selected?: number): string {
-    return [0, 1, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((rating) => `<option value="${rating}" ${selected === rating ? "selected" : ""}>${rating} / 5</option>`).join("");
-}
-
 /**
  * Renders the restaurant collection page.
  * 
@@ -51,20 +48,20 @@ function ratingOptions(selected?: number): string {
  */
 export function renderRestaurants(restaurants: RestaurantData[]): string {
     const restaurantCards = restaurants.length === 0
-        ? `<div class="restaurant-empty"><span class="empty-icon" aria-hidden="true">✦</span><h3>Your shortlist starts here</h3><p class="muted">Add a restaurant and give your group a delicious place to start.</p></div>`
+        ? `<div class="restaurant-empty"><span class="empty-icon" aria-hidden="true">+</span><h3>Your shortlist starts here</h3><p class="muted">Add a restaurant and give your group a delicious place to start.</p><button class="primary" type="button" data-action="open-add-restaurant">Add a restaurant</button></div>`
         : `
             <div class="item-list restaurant-list" data-restaurant-list>
                 ${restaurants.map((restaurant) => `
                     <article class="item-card restaurant-card" data-restaurant-card data-search="${escapeHtml(`${restaurant.name} ${restaurant.cuisines.join(" ")} ${restaurant.dietaryOptions.join(" ")}`.toLowerCase())}">
                         <div class="restaurant-card-top">
                             <div class="restaurant-mark" aria-hidden="true">${escapeHtml(restaurant.name.trim().charAt(0).toUpperCase())}</div>
-                            <button class="remove-restaurant" type="button" aria-label="Remove ${escapeHtml(restaurant.name)}" data-action="remove-restaurant" data-id="${escapeHtml(restaurant.id)}">Remove</button>
+                            <button class="remove-restaurant" type="button" aria-label="Remove ${escapeHtml(restaurant.name)}" data-action="remove-restaurant" data-id="${escapeHtml(restaurant.id)}"><span aria-hidden="true">···</span></button>
                         </div>
                         <h3>${escapeHtml(restaurant.name)}</h3>
                         <p class="muted restaurant-cuisines">
-                            ${escapeHtml(restaurant.cuisines.join(", "))}
+                            ${escapeHtml(restaurant.cuisines.join(" · "))}
                         </p>
-                        <div class="restaurant-facts"><span>★ ${restaurant.rating}/5</span><span>${"$".repeat(restaurant.priceLevel)}<span class="muted">${"$".repeat(4 - restaurant.priceLevel)}</span></span></div>
+                        <div class="restaurant-facts"><span class="restaurant-rating"><span aria-hidden="true">★</span> ${restaurant.rating.toFixed(1)} <span class="muted">/ 5</span></span><span class="restaurant-price">${"$".repeat(restaurant.priceLevel)}<span class="muted">${"$".repeat(4 - restaurant.priceLevel)}</span></span></div>
                         ${restaurant.dietaryOptions.length > 0 ? `<p class="dietary-tags">${restaurant.dietaryOptions.map((option) => `<span>${escapeHtml(option)}</span>`).join("")}</p>` : ""}
                     </article>
                 `).join("")}
@@ -73,35 +70,36 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
         `;
     
     return `
-        ${pageIntro("THE GROUP SHORTLIST", "A good night starts with a good pick.", "Keep everyone’s favorite flavors in one place, then let Venn help you meet in the middle.", `${restaurants.length} spots`)}
+        ${pageIntro("YOUR SHARED SHORTLIST", "Good plans start with good food.", "Save the places your group loves. We’ll help you land on one everyone’s into.", `${restaurants.length} spots`, "Add a restaurant")}
         <section class="panel">
             <div class="section-heading">
-                <div><p class="eyebrow">THE SHORTLIST</p><h2>Restaurant Collection</h2><p class="muted">Good options, all in one place.</p></div>
+                <div><p class="eyebrow">THE LIST</p><h2>Places to try</h2><p class="muted">Shared with everyone in your group.</p></div>
                 <span class="collection-count">${restaurants.length} ${restaurants.length === 1 ? "place" : "places"}</span>
             </div>
-            ${restaurants.length > 0 ? `<label class="restaurant-search"><span aria-hidden="true">⌕</span><input type="search" data-restaurant-search placeholder="Search restaurants or cuisines" aria-label="Search restaurants or cuisines" /></label>` : ""}
+            ${restaurants.length > 0 ? `<label class="restaurant-search"><span aria-hidden="true">⌕</span><input type="search" data-restaurant-search placeholder="Search places or cuisines" aria-label="Search restaurants or cuisines" /></label>` : ""}
 
             ${restaurantCards}
         </section>
 
-        <section class="panel">
-            <p class="eyebrow">ADD TO THE LIST</p><h2>Add a Restaurant</h2>
-
+        <dialog class="product-dialog" data-dialog="add-restaurant" aria-labelledby="add-restaurant-title">
+            <div class="dialog-heading">
+                <div><p class="eyebrow">ADD TO THE LIST</p><h2 id="add-restaurant-title">Add a restaurant</h2><p class="muted">A few details help your group find it later.</p></div>
+                <button class="dialog-close" type="button" data-action="close-add-restaurant" aria-label="Close dialog">×</button>
+            </div>
+            <p class="dialog-message" data-dialog-message role="alert" hidden></p>
             ${curatedList("cuisine-options", cuisines)}
             ${curatedList("dietary-options", dietaryChoices)}
-            <form data-form="add-restaurant">
+            <form data-form="add-restaurant" class="product-form">
                 <div>
                     <label for="restaurant-name">Restaurant name</label><br />
                     <input
                         id="restaurant-name"
                         name="name"
                         type="text"
-                        placeholder="e.g. Sushi House"
+                        placeholder="e.g. Saku"
                         required
                     />
                 </div>
-
-                <br />
 
                 <div>
                     <label for="restaurant-cuisines">Cuisines</label><br />
@@ -110,15 +108,13 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
                         name="cuisines"
                         type="text"
                         list="cuisine-options"
-                        placeholder="Japanese, Korean, Chinese"
+                        placeholder="Type a cuisine or choose a suggestion"
                         required
                     />
                 </div>
 
-                <br />
-
                 <div>
-                    <label for="restaurant-price">Price level (1-4)</label><br />
+                    <label for="restaurant-price">Price range</label><br />
                     <select
                         id="restaurant-price"
                         name="priceLevel"
@@ -126,37 +122,33 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
                     ><option value="" disabled selected>Select price range</option>${priceOptions()}</select>
                 </div>
 
-                <br />
-
                 <div>
-                    <label for="restaurant-rating">Rating (0-5)</label><br />
-                    <select
+                    <label for="restaurant-rating">Rating out of 5</label><br />
+                    <input
                         id="restaurant-rating"
                         name="rating"
+                        type="number"
+                        min="0"
+                        max="5"
+                        step="0.1"
+                        placeholder="4.2"
                         required
-                    ><option value="" disabled selected>Select rating</option>${ratingOptions()}</select>
+                    />
                 </div>
-
-                <br />
-
-                <div>
+                <div class="form-field-wide">
                     <label for="restaurant-dietary">Dietary options</label><br />
                     <input
                         id="restaurant-dietary"
                         name="dietaryOptions"
                         type="text"
                         list="dietary-options"
-                        placeholder="Vegetarian, Vegan, Gluten-free"
+                        placeholder="Optional · Vegan, Gluten-free"
                     />
                 </div>
 
-                <br />
-
-                <button class="primary" type="submit">
-                    Add Restaurant
-                </button>
+                <div class="dialog-actions"><button class="secondary-button" type="button" data-action="close-add-restaurant">Cancel</button><button class="primary" type="submit">Save restaurant</button></div>
             </form>
-        </section>
+        </dialog>
     `;
 }
 

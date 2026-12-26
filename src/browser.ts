@@ -73,6 +73,24 @@ class VennApp {
             void this.handleAddRestaurant(form);
         });
 
+        const addDialog = this.app.querySelector<HTMLDialogElement>("[data-dialog='add-restaurant']");
+        this.app.querySelectorAll<HTMLButtonElement>("[data-action='open-add-restaurant']").forEach((button) => {
+            button.addEventListener("click", () => {
+                const message = addDialog?.querySelector<HTMLElement>("[data-dialog-message]");
+                if (message) {
+                    message.hidden = true;
+                    message.textContent = "";
+                }
+                addDialog?.showModal();
+            });
+        });
+        this.app.querySelectorAll<HTMLButtonElement>("[data-action='close-add-restaurant']").forEach((button) => {
+            button.addEventListener("click", () => addDialog?.close());
+        });
+        addDialog?.addEventListener("click", (event) => {
+            if (event.target === addDialog) addDialog.close();
+        });
+
         const removeButtons = this.app.querySelectorAll<HTMLButtonElement>(
             '[data-action="remove-restaurant"]',
         );
@@ -128,10 +146,15 @@ class VennApp {
         const result = await addRestaurant(restaurant);
 
         if (!result.ok) {
-            this.showMessage(result.error, "error");
+            const message = this.app.querySelector<HTMLElement>("[data-dialog-message]");
+            if (message) {
+                message.textContent = result.error;
+                message.hidden = false;
+            }
             return;
         }
 
+        this.app.querySelector<HTMLDialogElement>("[data-dialog='add-restaurant']")?.close();
         await this.showRestaurants();
         this.showMessage("Restaurant added successfully!", "success");
     }
