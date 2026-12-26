@@ -154,7 +154,7 @@ function isGroupData(value: unknown): value is GroupData {
  * or an error message if the request fails.
  */
 export async function getRestaurants(): Promise<Result<RestaurantData[], string>> {
-    const result = await request<unknown>("/restaurants", "GET");
+    const result = await request<unknown>("/api/restaurants", "GET");
 
     if (!result.ok) {
         return err(result.error);
@@ -177,7 +177,7 @@ export async function getRestaurants(): Promise<Result<RestaurantData[], string>
  * @returns A Result containing the created restaurant or an error message.
  */
 export async function addRestaurant(restaurant: RestaurantData): Promise<Result<RestaurantData, string>> {
-    const result = await request<unknown>("/restaurants", "POST", restaurant);
+    const result = await request<unknown>("/api/restaurants", "POST", restaurant);
 
     if (!result.ok) {
         return err(result.error);
@@ -198,7 +198,7 @@ export async function addRestaurant(restaurant: RestaurantData): Promise<Result<
  */
 export async function removeRestaurant(id: string): Promise<Result<void, string>> {
     const result = await request<unknown>(
-        "/restaurants/" + encodeURIComponent(id),
+        "/api/restaurants/" + encodeURIComponent(id),
         "DELETE",
     );
 
@@ -225,7 +225,7 @@ export async function removeRestaurant(id: string): Promise<Result<void, string>
  * @returns A Result containing the created group or an error message.
  */
 export async function createGroup(group: GroupData): Promise<Result<GroupData, string>> {
-    const result = await request<unknown>("/groups", "POST", group);
+    const result = await request<unknown>("/api/groups", "POST", group);
 
     if (!result.ok) {
         return err(result.error);
@@ -246,7 +246,7 @@ export async function createGroup(group: GroupData): Promise<Result<GroupData, s
  */
 export async function getGroup(groupId: string): Promise<Result<GroupData, string>> {
     const result = await request<unknown>(
-        "/groups/" + encodeURIComponent(groupId),
+        "/api/groups/" + encodeURIComponent(groupId),
         "GET",
     );
 
@@ -268,7 +268,7 @@ export async function getGroup(groupId: string): Promise<Result<GroupData, strin
  * or an error message if the request fails.
  */
 export async function getGroups(): Promise<Result<GroupData[], string>> {
-    const result = await request<unknown>("/groups", "GET");
+    const result = await request<unknown>("/api/groups", "GET");
 
     if (!result.ok) {
         return err(result.error);
@@ -302,7 +302,7 @@ export async function updateDinerPreferences(
     dietaryRestrictions: string[],
 ): Promise<Result<GroupData, string>> {
     const result = await request<unknown>(
-        "/groups/" + encodeURIComponent(groupId) + "/diners/" + encodeURIComponent(dinerId) + "/preferences",
+        "/api/groups/" + encodeURIComponent(groupId) + "/diners/" + encodeURIComponent(dinerId) + "/preferences",
         "PUT",
         {
             preferredCuisines,
@@ -331,7 +331,7 @@ export async function updateDinerPreferences(
  */
 export async function getMatches(group: GroupData): Promise<Result<MatchData[], string>> {
     const result = await request<unknown>(
-        "/matches",
+        "/api/matches",
         "POST",
         { group },
     );

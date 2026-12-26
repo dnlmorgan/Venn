@@ -65,7 +65,8 @@ async function bundleFrontend(): Promise<boolean> {
 async function main(): Promise<void> {
 	try {
 		const port = Number(process.env.PORT ?? 3000);
-		const service = await startService();
+		const dataFilePath = process.env.DATA_FILE ?? "data/restaurants.json";
+		const service = await startService(dataFilePath);
 		const bundling = await bundleFrontend();
 		startServer(routes, service, port, { staticDir: "public" });
 		process.stdout.write("Server: http://localhost:" + port + "/  (try /health)\n");

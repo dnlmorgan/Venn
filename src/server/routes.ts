@@ -9,7 +9,7 @@ import { findMatches } from "../matching";
  * The route table mapping routes to handlers. Routes are tried in order
  * and the first match is used. Add a row for each of your endpoints.
  */
-export const routes: Route<AppService>[] = [
+const baseRoutes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
 	{ method: "POST", pattern: "/restaurants", handler: addRestaurant },
 	{ method: "GET", pattern: "/restaurants", handler: getRestaurants },
@@ -19,6 +19,12 @@ export const routes: Route<AppService>[] = [
 	{ method: "DELETE", pattern: "/restaurants/:restaurantId", handler: removeRestaurant },
 	{ method: "PUT", pattern: "/groups/:groupId/diners/:dinerId/preferences", handler: updatePreferences },
 	{ method: "POST", pattern: "/matches", handler: getMatches },
+];
+
+// Vercel serves API requests under /api; retain both forms for local runs.
+export const routes: Route<AppService>[] = [
+	...baseRoutes,
+	...baseRoutes.map((route) => ({ ...route, pattern: "/api" + route.pattern })),
 ];
 
 /**

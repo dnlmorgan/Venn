@@ -1,0 +1,10 @@
+{
+	"framework": null,
+	"buildCommand": "pnpm build:vercel",
+	"outputDirectory": "public",
+	"functions": {
+		"api/[...path].ts": {
+			"includeFiles": "data/restaurants.json"
+		}
+	}
+}

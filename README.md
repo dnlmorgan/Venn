@@ -224,3 +224,21 @@ Another weakness is that `VennApp` currently handles navigation, user interactio
 ## Demo Video
 
 [Watch the Phase 3 Demo](https://youtu.be/VLFDRNQ_-xA)
+
+## Running the app
+
+The frontend and backend run together from the same server. Start the app with `pnpm start`, then open `http://localhost:3000`. The browser UI sends requests to the backend's REST API on that same origin, so there is no separate mock server or API URL to configure.
+
+The server uses `PORT` to choose its HTTP port and `DATA_FILE` to choose its JSON persistence file. By default, it uses port `3000` and `data/restaurants.json` (the included sample data). For a deployment, set `DATA_FILE` to a writable location on a persistent volume so changes survive restarts. For example:
+
+```sh
+PORT=8080 DATA_FILE=/var/lib/venn/data.json pnpm start
+```
+
+The selected data file stores both restaurants and dining groups. Keep the file path stable between restarts and ensure the server process can write to its parent directory.
+
+### Deploying on Vercel
+
+`vercel.json` builds the browser bundle into `public/` and deploys the REST API as a Vercel Function under `/api`. Vercel Functions do not keep writes to local files between invocations, so the Vercel API uses a private Vercel Blob store for shared data. In the Vercel project, create a **private Blob store** and connect it to this project; Vercel then provides the Blob credentials to the function. The first request uses the included restaurant and group sample data until the first successful change is saved to Blob.
+
+The public demo has no user accounts, so visitors can add and remove restaurants and create groups. Keep that in mind when sharing the URL.

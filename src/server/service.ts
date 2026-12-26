@@ -27,6 +27,10 @@ type GroupData = {
 	diners: DinerData[];
 };
 
+export type DataReader = (path: string) => Promise<Result<unknown, string>>;
+export type DataWriter = (path: string, value: unknown) => Promise<Result<void, string>>;
+export type PersistenceAdapter = { read: DataReader; write: DataWriter };
+
 export type AppService = {
 	name: string;
 	collection: RestaurantCollection;
@@ -149,8 +153,8 @@ function isRestaurantData(value: unknown): value is RestaurantData {
  * @param filePath The path to the saved restaurant data.
  * @returns A Result containing the RestaurantCollection or an error message.
  */
-async function loadCollection(filePath: string): Promise<Result<RestaurantCollection, string>> {
-	const file = await readJsonFile(filePath);
+async function loadCollection(filePath: string, read: DataReader): Promise<Result<RestaurantCollection, string>> {
+	const file = await read(filePath);
 
 	if (!file.ok) {
 		return err(file.error);
@@ -202,8 +206,8 @@ async function loadCollection(filePath: string): Promise<Result<RestaurantCollec
  * @param filePath The path to the saved application data.
  * @returns A Result containing the loaded groups or an error message.
  */
-async function loadGroups(filePath: string): Promise<Result<Group[], string>> {
-    const file = await readJsonFile(filePath);
+async function loadGroups(filePath: string, read: DataReader): Promise<Result<Group[], string>> {
+    const file = await read(filePath);
 
     if (!file.ok) {
         return err(file.error);
@@ -275,6 +279,7 @@ export function createAppService(
 	collection: RestaurantCollection, 
 	filePath: string,
 	groups: Group[] = [],
+	write: DataWriter = writeJsonFile,
 ): AppService {
 	const service: AppService = {
 		name: "210-project",
@@ -306,7 +311,7 @@ export function createAppService(
 				})),
 			};
 
-			return await writeJsonFile(service.filePath, data);
+			return await write(service.filePath, data);
 		},
 	};
 
@@ -321,24 +326,27 @@ export function createAppService(
  * @returns The application service.
  * @throws Error if loading the saved data fails.
  */
-export async function startService(filePath = "data/restaurants.json"): Promise<AppService> {
-    const loaded = await loadCollection(filePath);
+export async function startService(
+	filePath = "data/restaurants.json",
+	persistence: PersistenceAdapter = { read: readJsonFile, write: writeJsonFile },
+): Promise<AppService> {
+    const loaded = await loadCollection(filePath, persistence.read);
 
     if (!loaded.ok) {
         console.warn("Could not load saved restaurants. Starting with an empty collection. Error:", loaded.error);
 
-        return createAppService(new RestaurantCollection([]), filePath);
+		return createAppService(new RestaurantCollection([]), filePath, [], persistence.write);
     }
 
-    const loadedGroups = await loadGroups(filePath);
+	const loadedGroups = await loadGroups(filePath, persistence.read);
 
     if (!loadedGroups.ok) {
         console.warn("Could not load saved groups. Starting with an empty group list. Error:", loadedGroups.error);
 
-        return createAppService(loaded.value, filePath);
+		return createAppService(loaded.value, filePath, [], persistence.write);
     }
 
-    return createAppService(loaded.value, filePath, loadedGroups.value);
+	return createAppService(loaded.value, filePath, loadedGroups.value, persistence.write);
 }
 
 // /**
