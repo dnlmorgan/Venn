@@ -285,12 +285,16 @@ class VennApp {
         navButtons.forEach((button) => {
             button.addEventListener("click", () => {
                 const page = button.dataset.page;
+                const currentPage = document.querySelector<HTMLElement>("[data-current-page]");
+                if (currentPage) currentPage.textContent = button.textContent?.trim() ?? "Workspace";
 
                 navButtons.forEach((navButton) => {
                     navButton.classList.remove("active");
+                    navButton.removeAttribute("aria-current");
                 });
 
                 button.classList.add("active");
+                button.setAttribute("aria-current", "page");
 
                 if (page === "restaurants") {
                     void this.showRestaurants();

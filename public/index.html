@@ -3,7 +3,9 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Venn: Group Dining Made Easy</title>
+		<meta name="theme-color" content="#171722" />
+		<meta name="description" content="Different tastes. One table. Venn helps your group find a place everyone loves." />
+		<title>Venn — Different tastes. One table.</title>
 
 		<style>
 			* {
@@ -1052,27 +1054,172 @@
 				.product-form .form-field-wide, .dialog-actions { grid-column: auto; }
 				.dialog-actions { grid-column: 1; }
 			}
+
+			/* Venn workspace identity */
+			:root {
+				--ink: #242431;
+				--muted-ink: #777788;
+				--line: #e7e7ee;
+				--green: #6958ed;
+				--green-soft: #f0eeff;
+				--lime: #d0f36d;
+				--paper: #f6f6f9;
+			}
+			body { min-width: 320px; background: var(--paper); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+			.app-shell { display: flex; min-height: 100vh; }
+			.sidebar { position: sticky; top: 0; display: flex; flex: 0 0 246px; flex-direction: column; width: 246px; height: 100vh; padding: 25px 17px 16px; background: #171722; color: #fff; }
+			.sidebar .brand { gap: 10px; padding: 0 8px; color: #fff; }
+			.sidebar .brand-mark { display: block; width: 35px; height: 35px; padding: 0; border-radius: 0; background: transparent; }
+			.sidebar .brand-name { color: #f8f8fc; font-size: 23px; font-weight: 730; letter-spacing: -.065em; }
+			.sidebar .brand-name span { color: var(--lime); }
+			.brand-motto { margin: 39px 8px 25px; color: #a3a3b2; font-size: 17px; font-weight: 490; line-height: 1.4; letter-spacing: -.035em; }
+			.brand-motto strong { color: #fff; font-weight: 680; }
+			.sidebar-rule { height: 1px; margin: 0 8px 22px; background: rgba(255,255,255,.1); }
+			.nav-label { margin: 0 10px 9px; color: #858597; font-size: 9px; font-weight: 730; letter-spacing: .13em; }
+			.sidebar nav { position: static; z-index: auto; display: grid; gap: 4px; padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+			.sidebar nav button { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 11px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #b6b6c3; text-align: left; font-size: 12px; font-weight: 570; }
+			.sidebar nav button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+			.sidebar nav button:hover:not(.active) { background: rgba(255,255,255,.055); color: #fff; }
+			.sidebar nav button.active { border-color: rgba(255,255,255,.05); background: #29283b; color: #fff; }
+			.sidebar nav button.active svg { color: var(--lime); }
+			.sidebar-spacer { flex: 1; }
+			.workspace-card { display: flex; align-items: center; gap: 10px; min-height: 57px; padding: 9px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: rgba(255,255,255,.04); }
+			.workspace-avatar { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: #d0f36d; color: #222431; font-size: 13px; font-weight: 800; }
+			.workspace-copy { display: grid; gap: 1px; min-width: 0; }
+			.workspace-copy strong { color: #f5f5f9; font-size: 11px; font-weight: 650; }
+			.workspace-copy span { color: #9999a8; font-size: 10px; }
+			.workspace-live { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: #a9e763; box-shadow: 0 0 0 3px rgba(169,231,99,.1); }
+			.main-panel { flex: 1; min-width: 0; }
+			.topbar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; min-height: 58px; padding: 0 clamp(20px, 4vw, 52px); border-bottom: 1px solid #e9e9ef; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); }
+			.breadcrumb { display: flex; align-items: center; gap: 11px; color: #858594; font-size: 11px; }
+			.breadcrumb > span { font-size: 9px; font-weight: 730; letter-spacing: .12em; }
+			.breadcrumb b { color: #c5c3cd; font-weight: 450; }
+			.breadcrumb strong { color: #393745; font-size: 11px; font-weight: 650; }
+			.topbar-right { display: flex; align-items: center; gap: 7px; color: #777788; font-size: 10px; }
+			.topbar-dot { width: 6px; height: 6px; border-radius: 50%; background: #8cc95b; }
+			.main-panel > main { width: min(100%, 1230px); max-width: none; margin: 0 auto; padding: 27px clamp(20px, 4vw, 52px) 54px; }
+			.page-intro { display: flex; min-height: 151px; align-items: center; justify-content: flex-start; gap: 20px; overflow: hidden; margin: 0 0 16px; padding: 24px 27px; border: 1px solid #e5e5ed; border-radius: 13px; background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(30,29,47,.025); }
+			.page-intro::after { display: none; }
+			.page-intro .intro-copy { position: relative; z-index: 1; max-width: 720px; }
+			.page-intro .eyebrow { margin: 0 0 7px; color: #6958ed; font-size: 9px; font-weight: 760; letter-spacing: .14em; }
+			.page-intro h2 { margin: 0 0 6px; color: #242431; font-size: clamp(25px, 3vw, 32px); font-weight: 710; line-height: 1.14; letter-spacing: -.05em; }
+			.page-intro .intro-copy > p:last-child { margin: 0; color: #777788; font-size: 12px; }
+			.page-intro .intro-badge { position: static; flex: 0 0 auto; margin-left: auto; padding: 6px 9px; border: 1px solid #e8e8ef; border-radius: 7px; background: #fafafd; color: #696878; font-size: 10px; }
+			.intro-action { position: relative; z-index: 1; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 9px; min-height: 40px; margin-left: auto; padding: 0 14px; border: 0; border-radius: 8px; background: #6958ed; color: #fff; font-size: 11px; font-weight: 680; white-space: nowrap; cursor: pointer; }
+			.intro-action:hover { background: #5848db; }
+			.intro-action span { font-size: 18px; font-weight: 400; }
+			.page-intro:has(.intro-action) .intro-badge { display: none; }
+			.panel { margin: 0 0 15px; padding: 22px; border: 1px solid #e7e7ee; border-radius: 12px; background: #fff; box-shadow: 0 2px 7px rgba(30,29,47,.02); }
+			.panel h2 { margin: 0 0 4px; color: #2a2936; font-size: 18px; font-weight: 680; letter-spacing: -.025em; }
+			.panel h3 { color: #2c2a37; font-size: 14px; font-weight: 660; }
+			.section-heading { margin-bottom: 15px; }
+			.section-heading h2 { margin-bottom: 3px; font-size: 18px; }
+			.section-heading p.muted { margin: 0; color: #858493; font-size: 11px; }
+			.eyebrow { color: #858493; font-size: 9px; }
+			.collection-count { padding: 5px 9px; border: 1px solid #e7e5f6; border-radius: 7px; background: #f7f6ff; color: #6251df; font-size: 10px; font-weight: 680; }
+			.restaurant-search { max-width: 400px; margin: 0 0 14px; padding: 0 10px; border: 1px solid #e6e6ed; border-radius: 8px; background: #fff; }
+			.restaurant-search input { min-height: 37px; font-size: 11px; }
+			.restaurant-search:focus-within { border-color: #998ef0; box-shadow: 0 0 0 3px rgba(105,88,237,.09); }
+			.item-list { grid-template-columns: repeat(auto-fill, minmax(224px, 1fr)); gap: 11px; }
+			.restaurant-card { min-height: 151px; padding: 14px; border: 1px solid #e8e8ee; border-radius: 10px; background: #fff; }
+			.item-list .item-card:hover { transform: translateY(-1px); border-color: #d6d3f2; box-shadow: 0 6px 14px rgba(46,42,81,.055); }
+			.restaurant-card-top { margin-bottom: 11px; }
+			.restaurant-mark { width: 32px; height: 32px; border: 0; border-radius: 9px; background: #f0eeff; color: #6251df; font-family: inherit; font-size: 14px; font-weight: 700; }
+			.restaurant-card h3 { margin: 0 0 2px; color: #282733; font-size: 14px; font-weight: 690; letter-spacing: -.015em; }
+			.restaurant-cuisines { min-height: 18px; margin: 0 0 11px; color: #898795; font-size: 11px; }
+			.restaurant-facts { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #f0f0f4; color: #514d5d; font-size: 11px; }
+			.restaurant-rating > span:first-child { color: #efa947; }
+			.remove-restaurant { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid #ebebf0; border-radius: 7px; background: #fff; color: #777788; cursor: pointer; }
+			.remove-restaurant span { transform: translateY(-3px); font-size: 17px; letter-spacing: 1px; }
+			.remove-restaurant:hover:not(:disabled) { border-color: #f2d0cc; background: #fff6f5; color: #c24b40; }
+			.dietary-tags { gap: 5px; margin-top: 9px; }
+			.dietary-tags span { padding: 3px 6px; border: 1px solid #ecebf1; border-radius: 5px; background: #faf9fc; color: #6d6877; font-size: 9px; }
+			.restaurant-empty { padding: 28px 18px; border: 1px dashed #dad9e4; border-radius: 10px; background: #fbfbfd; text-align: center; }
+			.restaurant-empty h3 { margin: 9px 0 4px; font-size: 15px; }
+			.restaurant-empty p { max-width: 380px; margin: 0 auto 14px; color: #858493; font-size: 11px; }
+			.empty-icon { width: 32px; height: 32px; background: #f0eeff; color: #6251df; font-size: 18px; }
+			button.primary { min-height: 38px; padding: 0 13px; border: 0; border-radius: 7px; background: #6958ed; color: #fff; font-size: 11px; font-weight: 680; cursor: pointer; }
+			button.primary:hover { background: #5848db; }
+			button.secondary-button { min-height: 38px; padding: 0 13px; border: 1px solid #e5e5ec; border-radius: 7px; background: #fff; color: #625e6b; font-size: 11px; font-weight: 630; cursor: pointer; }
+			input, select { min-height: 39px; border: 1px solid #dedee7; border-radius: 7px; background: #fff; color: #282733; font-size: 12px; }
+			input:focus, select:focus { border-color: #998ef0; box-shadow: 0 0 0 3px rgba(105,88,237,.09); }
+			.product-dialog { width: min(540px, calc(100vw - 28px)); max-width: none; max-height: min(88vh, 740px); overflow-y: auto; padding: 23px; border: 1px solid #e8e6ee; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 22px 70px rgba(24,21,35,.24); }
+			.product-dialog::backdrop { background: rgba(25,23,37,.5); backdrop-filter: blur(3px); }
+			.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+			.dialog-heading h2 { margin: 0 0 4px; font-size: 21px; font-weight: 710; letter-spacing: -.035em; }
+			.dialog-heading p.muted { margin: 0; font-size: 11px; }
+			.dialog-close { display: grid; flex: 0 0 auto; width: 30px; height: 30px; place-items: center; border: 1px solid #e9e8ef; border-radius: 7px; background: #fff; color: #76717d; font-size: 20px; cursor: pointer; }
+			.product-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+			.product-form > div:not(.dialog-actions) { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+			.product-form label { color: #504d5a; font-size: 10px; font-weight: 690; }
+			.product-form br { display: none; }
+			.product-form .form-field-wide, .dialog-actions { grid-column: 1 / -1; }
+			.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; padding-top: 14px; border-top: 1px solid #efeff3; }
+			.dialog-message { margin: 0 0 12px; padding: 9px 10px; border-radius: 7px; background: #fff2f0; color: #a44137; font-size: 11px; }
+			.matching-panel { background: #fff; }
+			.best-match { background: #f0eeff; color: #5748d5; }
+			.compatibility-track { background: #efeff5; }
+			.compatibility-fill { background: #6958ed; }
+			.matching-empty { border: 1px dashed #dedde7; background: #fbfbfd; }
+			button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(105,88,237,.28); outline-offset: 2px; }
+
+			@media (max-width: 760px) {
+				.app-shell { display: block; }
+				.sidebar { position: static; width: auto; height: auto; min-height: 0; padding: 12px 13px 10px; }
+				.sidebar .brand { padding: 0 2px 10px; }
+				.sidebar .brand-mark { width: 29px; height: 29px; }
+				.sidebar .brand-name { font-size: 20px; }
+				.brand-motto, .sidebar-rule, .nav-label, .sidebar-spacer, .workspace-card { display: none; }
+				.sidebar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+				.sidebar nav button { justify-content: center; gap: 6px; min-height: 36px; padding: 0 6px; font-size: 10px; }
+				.sidebar nav button svg { width: 14px; height: 14px; }
+				.topbar { min-height: 45px; padding: 0 15px; }
+				.topbar-right { font-size: 9px; }
+				.main-panel > main { padding: 15px 13px 35px; }
+				.page-intro { display: flex; min-height: 0; align-items: flex-start; flex-wrap: wrap; padding: 18px; }
+				.page-intro .intro-copy { max-width: 100%; }
+				.page-intro h2 { font-size: 24px; }
+				.page-intro .intro-copy > p:last-child { font-size: 11px; }
+				.page-intro .intro-badge { display: inline-flex; margin-left: 0; }
+				.page-intro:has(.intro-action) .intro-badge { display: none; }
+				.intro-action { margin: 0; }
+				.panel { padding: 16px; }
+				.item-list { grid-template-columns: 1fr; }
+				.product-dialog { padding: 18px; }
+				.product-form { grid-template-columns: 1fr; }
+				.product-form .form-field-wide, .dialog-actions { grid-column: 1; }
+			}
 		</style>
 	</head>
 
 	<body>
 		<a class="skip-link" href="#app">Skip to content</a>
-		<header class="site-header">
-			<a class="brand" href="/" aria-label="Venn home"><span class="brand-mark">v.</span><span class="brand-name">venn<span>.</span></span></a>
-			<p class="brand-line">EAT WELL <i>•</i> DECIDE TOGETHER</p>
-			<span class="demo-badge"><span></span> PUBLIC DEMO</span>
-		</header>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<a class="brand" href="/" aria-label="Venn home">
+					<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="20" r="11" fill="#bfcaff"/><circle cx="25" cy="20" r="11" fill="#d0f36d" fill-opacity=".94"/></svg>
+					<span class="brand-name">venn<span>.</span></span>
+				</a>
+				<p class="brand-motto">Different tastes.<br /><strong>One table.</strong></p>
+				<div class="sidebar-rule"></div>
+				<p class="nav-label">YOUR SPACE</p>
+				<nav aria-label="Main navigation">
+					<button class="active" data-page="restaurants" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM8 9h8M8 13h5"/></svg><span>Restaurants</span></button>
+					<button data-page="groups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.4-3 2.4-5 5.5-5s5.2 2 5.5 5M14 14.5c3.5-.6 6 1 6.5 3.8"/></svg><span>Dining groups</span></button>
+					<button data-page="matching"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"/><circle cx="15" cy="12" r="6.5"/><path d="M12 6.5a6.5 6.5 0 0 1 0 11"/></svg><span>Find a match</span></button>
+				</nav>
+				<div class="sidebar-spacer"></div>
+				<div class="workspace-card"><div class="workspace-avatar">V</div><div class="workspace-copy"><strong>Public demo</strong><span>Shared workspace</span></div><span class="workspace-live" aria-label="Live"></span></div>
+			</aside>
+			<div class="main-panel">
+				<header class="topbar">
+					<div class="breadcrumb"><span>WORKSPACE</span><b>/</b><strong data-current-page>Restaurants</strong></div>
+					<div class="topbar-right"><span class="topbar-dot"></span><span>Everyone can contribute</span></div>
+				</header>
+				<main id="app"><p>Loading Venn...</p></main>
+			</div>
+		</div>
 
-		<nav aria-label="Main navigation">
-			<button class="active" data-page="restaurants">Restaurants</button>
-			<button data-page="groups">Dining Groups</button>
-			<button data-page="matching">Find a Match</button>
-		</nav>
-
-		<main id="app">
-			<p>Loading Venn...</p>
-		</main>
-
-		<script src="/app.js?v=venn-v2" defer></script>
+		<script src="/app.js?v=venn-rebrand-one-table" defer></script>
 	</body>
 </html>
