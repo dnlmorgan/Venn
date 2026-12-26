@@ -252,20 +252,10 @@ export async function createGroup(group: GroupData): Promise<Result<GroupData, s
  * @returns A Result containing the requested group or an error message.
  */
 export async function getGroup(groupId: string): Promise<Result<GroupData, string>> {
-    const result = await request<unknown>(
-        "/api/groups/" + encodeURIComponent(groupId),
-        "GET",
-    );
-
-    if (!result.ok) {
-        return err(result.error);
-    }
-
-    if (!isGroupData(result.value)) {
-        return err("Invalid group data received from server.");
-    }
-
-    return ok(result.value);
+    const result = await getGroups();
+    if (!result.ok) return err(result.error);
+    const group = result.value.find((candidate) => candidate.id === groupId);
+    return group ? ok(group) : err("Dining group not found.");
 }
 
 /**
@@ -309,9 +299,11 @@ export async function updateDinerPreferences(
     dietaryRestrictions: string[],
 ): Promise<Result<GroupData, string>> {
     const result = await request<unknown>(
-        "/api/groups/" + encodeURIComponent(groupId) + "/diners/" + encodeURIComponent(dinerId) + "/preferences",
-        "PUT",
+        "/api/updatePreferences",
+        "POST",
         {
+            groupId,
+            dinerId,
             preferredCuisines,
             maxPriceLevel,
             dietaryRestrictions,

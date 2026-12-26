@@ -18,6 +18,7 @@ const baseRoutes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/groups", handler: getGroups },
 	{ method: "DELETE", pattern: "/restaurants/:restaurantId", handler: removeRestaurant },
 	{ method: "POST", pattern: "/removeRestaurant", handler: removeRestaurantAction },
+	{ method: "POST", pattern: "/updatePreferences", handler: updatePreferencesAction },
 	{ method: "PUT", pattern: "/groups/:groupId/diners/:dinerId/preferences", handler: updatePreferences },
 	{ method: "POST", pattern: "/matches", handler: getMatches },
 ];
@@ -358,6 +359,26 @@ async function updatePreferences(request: HttpRequest, service: AppService): Pro
 			dietaryRestrictions: diner.dietaryRestrictions,
 		})),
 	});
+}
+
+/** Handles the Vercel-friendly POST /updatePreferences action. */
+async function updatePreferencesAction(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	if (typeof request.body !== "object" || request.body === null || Array.isArray(request.body)) {
+		return fail(400, "Request body must contain group and diner IDs.");
+	}
+	const body = request.body as Record<string, unknown>;
+	if (typeof body.groupId !== "string" || typeof body.dinerId !== "string") {
+		return fail(400, "Request body must contain group and diner IDs.");
+	}
+	return await updatePreferences({
+		...request,
+		params: { ...request.params, groupId: body.groupId, dinerId: body.dinerId },
+		body: {
+			preferredCuisines: body.preferredCuisines,
+			maxPriceLevel: body.maxPriceLevel,
+			dietaryRestrictions: body.dietaryRestrictions,
+		},
+	}, service);
 }
 
 /**
