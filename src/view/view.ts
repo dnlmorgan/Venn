@@ -187,8 +187,8 @@ export function renderGroups(groups: GroupData[]): string {
             ${groupList}
         </section>
 
-        <section class="panel">
-            <h2>Create a Dining Group</h2>
+        <section class="panel group-create-panel">
+            <div class="section-heading"><div><p class="eyebrow">START A TABLE</p><h2>Create a dining group</h2><p class="muted">Add the people you usually eat with. You can tune preferences later.</p></div></div>
 
             ${curatedList("cuisine-options", cuisines)}
             ${curatedList("dietary-options", dietaryChoices)}
@@ -275,8 +275,8 @@ export function renderGroups(groups: GroupData[]): string {
  */
 export function renderGroupDetails(group: GroupData): string {
     const dinerCards = group.diners.map((diner) => `
-        <div class="item-card">
-            <h3>${escapeHtml(diner.name)}</h3>
+        <article class="item-card member-card">
+            <div class="member-card-heading"><span class="member-mark" aria-hidden="true">${escapeHtml(diner.name.trim().charAt(0).toUpperCase())}</span><h3>${escapeHtml(diner.name)}</h3></div>
 
             <form
                 data-form="update-diner-preferences"
@@ -315,24 +315,22 @@ export function renderGroupDetails(group: GroupData): string {
                     Save Preferences
                 </button>
             </form>
-        </div>
+        </article>
     `).join("");
 
     return `
         ${pageIntro("GROUP SETTINGS", "Keep everyone’s taste in the mix.", "Fine-tune preferences together so the next pick feels right for the whole table.", `${group.diners.length} diners`)}
-        <section class="panel">
+        <section class="panel group-details-panel">
             ${curatedList("cuisine-options", cuisines)}
             ${curatedList("dietary-options", dietaryChoices)}
-            <button data-action="back-to-groups">
-                ← Back to Groups
+            <button class="back-link" data-action="back-to-groups">
+                <span aria-hidden="true">←</span> All dining groups
             </button>
 
-            <h2>${escapeHtml(group.name)}</h2>
-            <p class="muted">Group ID: ${escapeHtml(group.id)}</p>
+            <div class="detail-heading"><div><p class="eyebrow">YOUR TABLE</p><h2>${escapeHtml(group.name)}</h2><p class="muted">Set preferences for each person in this group.</p></div><span class="collection-count">${group.diners.length} ${group.diners.length === 1 ? "person" : "people"}</span></div>
 
-            <h3>Group Members (${group.diners.length})</h3>
-
-            <div class="item-list">
+            <div class="section-heading member-section-heading"><div><h3>People & preferences</h3></div></div>
+            <div class="item-list member-list">
                 ${dinerCards}
             </div>
         </section>
@@ -356,10 +354,7 @@ export function renderMatching(groups: GroupData[]): string {
     return `
         ${pageIntro("THE HAPPY MIDDLE", "One table. Everyone’s kind of night.", "Pick a group and we’ll rank the places that make the most people happy.", `${groups.length} groups ready`)}
         <section class="panel matching-panel">
-            <h2>Find a Match</h2>
-            <p class="muted">
-                Select a dining group to find restaurants that suit everyone's preferences.
-            </p>
+            <div class="section-heading"><div><p class="eyebrow">THE SHORTLIST</p><h2>Choose your table</h2><p class="muted">We’ll compare your saved places with the group’s preferences.</p></div></div>
 
             ${
                 groups.length === 0
@@ -461,10 +456,7 @@ export function renderMatches(matches: MatchData[]): string {
     return `
         ${pageIntro("THE VERDICT", "Your table has options.", "Here are the spots with the strongest overlap across your group’s preferences.", `${matches.length} matches`)}
         <section class="panel matching-results-panel">
-            <h2>Matching Results</h2>
-            <p class="muted">
-                Here are the restaurants ranked by compatibility with your group.
-            </p>
+            <div class="section-heading"><div><p class="eyebrow">THE SHORTLIST</p><h2>Best fits for your table</h2><p class="muted">Ranked by how well each place fits your group’s preferences.</p></div><span class="collection-count">${matches.length} ${matches.length === 1 ? "match" : "matches"}</span></div>
 
             ${matchCards}
 
