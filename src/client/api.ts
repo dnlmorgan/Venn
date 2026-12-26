@@ -204,7 +204,7 @@ export async function addRestaurant(restaurant: RestaurantData): Promise<Result<
  */
 export async function removeRestaurant(id: string): Promise<Result<void, string>> {
     const result = await request<unknown>(
-        "/api/restaurants/remove",
+        "/api/removeRestaurant",
         "POST",
         { id },
     );

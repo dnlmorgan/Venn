@@ -17,7 +17,7 @@ const baseRoutes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/groups/:groupId", handler: getGroup },
 	{ method: "GET", pattern: "/groups", handler: getGroups },
 	{ method: "DELETE", pattern: "/restaurants/:restaurantId", handler: removeRestaurant },
-	{ method: "POST", pattern: "/restaurants/remove", handler: removeRestaurantAction },
+	{ method: "POST", pattern: "/removeRestaurant", handler: removeRestaurantAction },
 	{ method: "PUT", pattern: "/groups/:groupId/diners/:dinerId/preferences", handler: updatePreferences },
 	{ method: "POST", pattern: "/matches", handler: getMatches },
 ];
