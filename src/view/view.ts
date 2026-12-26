@@ -23,45 +23,40 @@ function escapeHtml(value: string): string {
  */
 export function renderRestaurants(restaurants: RestaurantData[]): string {
     const restaurantCards = restaurants.length === 0
-        ? `<p class="muted">No restaurants yet. Add one to get started!</p>`
+        ? `<div class="restaurant-empty"><span class="empty-icon" aria-hidden="true">✦</span><h3>Your shortlist starts here</h3><p class="muted">Add a restaurant and give your group a delicious place to start.</p></div>`
         : `
-            <div class="item-list">
+            <div class="item-list restaurant-list" data-restaurant-list>
                 ${restaurants.map((restaurant) => `
-                    <div class="item-card">
+                    <article class="item-card restaurant-card" data-restaurant-card data-search="${escapeHtml(`${restaurant.name} ${restaurant.cuisines.join(" ")} ${restaurant.dietaryOptions.join(" ")}`.toLowerCase())}">
+                        <div class="restaurant-card-top">
+                            <div class="restaurant-mark" aria-hidden="true">${escapeHtml(restaurant.name.trim().charAt(0).toUpperCase())}</div>
+                            <button class="remove-restaurant" type="button" aria-label="Remove ${escapeHtml(restaurant.name)}" data-action="remove-restaurant" data-id="${escapeHtml(restaurant.id)}">Remove</button>
+                        </div>
                         <h3>${escapeHtml(restaurant.name)}</h3>
-                        <p class="muted">
+                        <p class="muted restaurant-cuisines">
                             ${escapeHtml(restaurant.cuisines.join(", "))}
                         </p>
-                        <p>Price level: ${restaurant.priceLevel}/4</p>
-                        <p>Rating: ${restaurant.rating}/5</p>
-                        <p>
-                            Dietary options:
-                            ${escapeHtml(restaurant.dietaryOptions.join(", ") || "None")}
-                        </p>
-                        <button
-                            class="primary"
-                            data-action="remove-restaurant"
-                            data-id="${escapeHtml(restaurant.id)}"
-                        >
-                            Remove
-                        </button>
-                    </div>
+                        <div class="restaurant-facts"><span>★ ${restaurant.rating}/5</span><span>${"$".repeat(restaurant.priceLevel)}<span class="muted">${"$".repeat(4 - restaurant.priceLevel)}</span></span></div>
+                        ${restaurant.dietaryOptions.length > 0 ? `<p class="dietary-tags">${restaurant.dietaryOptions.map((option) => `<span>${escapeHtml(option)}</span>`).join("")}</p>` : ""}
+                    </article>
                 `).join("")}
+                <p class="muted restaurant-no-results" data-no-results hidden>No restaurants match that search.</p>
             </div>
         `;
     
     return `
         <section class="panel">
-            <h2>Restaurant Collection</h2>
-            <p class="muted">
-                Browse and manage the restaurants available for your group.
-            </p>
+            <div class="section-heading">
+                <div><p class="eyebrow">THE SHORTLIST</p><h2>Restaurant Collection</h2><p class="muted">Good options, all in one place.</p></div>
+                <span class="collection-count">${restaurants.length} ${restaurants.length === 1 ? "place" : "places"}</span>
+            </div>
+            ${restaurants.length > 0 ? `<label class="restaurant-search"><span aria-hidden="true">⌕</span><input type="search" data-restaurant-search placeholder="Search restaurants or cuisines" aria-label="Search restaurants or cuisines" /></label>` : ""}
 
             ${restaurantCards}
         </section>
 
         <section class="panel">
-            <h2>Add a Restaurant</h2>
+            <p class="eyebrow">ADD TO THE LIST</p><h2>Add a Restaurant</h2>
 
             <form data-form="add-restaurant">
                 <div>

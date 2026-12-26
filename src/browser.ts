@@ -86,6 +86,20 @@ class VennApp {
                 }
             });
         });
+
+        const search = this.app.querySelector<HTMLInputElement>("[data-restaurant-search]");
+        search?.addEventListener("input", () => {
+            const query = search.value.trim().toLowerCase();
+            const cards = this.app.querySelectorAll<HTMLElement>("[data-restaurant-card]");
+            let visible = 0;
+            cards.forEach((card) => {
+                const matches = card.dataset.search?.includes(query) ?? false;
+                card.hidden = !matches;
+                if (matches) visible += 1;
+            });
+            const noResults = this.app.querySelector<HTMLElement>("[data-no-results]");
+            if (noResults) noResults.hidden = visible > 0;
+        });
     }
 
     /**
@@ -128,9 +142,21 @@ class VennApp {
      * @param id - The ID of the restaurant to remove.
      */
     private async handleRemoveRestaurant(id: string): Promise<void> {
+        const button = this.app.querySelector<HTMLButtonElement>(
+            `[data-action="remove-restaurant"][data-id="${CSS.escape(id)}"]`,
+        );
+        if (button?.disabled) return;
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Removing…";
+        }
         const result = await removeRestaurant(id);
 
         if (!result.ok) {
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Remove";
+            }
             this.showMessage(result.error, "error");
             return;
         }
@@ -149,6 +175,8 @@ class VennApp {
         const messageElement = document.createElement("div");
 
         messageElement.className = `message ${type}`;
+        messageElement.setAttribute("role", type === "error" ? "alert" : "status");
+        messageElement.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
         messageElement.textContent = message;
 
         this.app.prepend(messageElement);

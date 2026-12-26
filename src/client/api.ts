@@ -57,13 +57,19 @@ async function request<T>(
     try {
         const response = await fetch(path, {
             method,
-            headers: {
-                "Content-Type": "application/json",
-            },
+            headers: body === undefined ? undefined : { "Content-Type": "application/json" },
             body: body === undefined ? undefined : JSON.stringify(body),
         });
 
-        const data: unknown = await response.json();
+        const responseText = await response.text();
+        let data: unknown = undefined;
+        if (responseText.length > 0) {
+            try {
+                data = JSON.parse(responseText) as unknown;
+            } catch {
+                return err(`Server returned an unreadable response (${response.status}).`);
+            }
+        }
 
         if (!response.ok) {
             if (
@@ -79,8 +85,8 @@ async function request<T>(
         }
 
         return ok(data as T);
-    } catch {
-        return err("Could not connect to the server.");
+    } catch (error) {
+        return err(error instanceof Error ? `Request failed: ${error.message}` : "Request failed.");
     }
 }
 
@@ -198,8 +204,8 @@ export async function addRestaurant(restaurant: RestaurantData): Promise<Result<
  */
 export async function removeRestaurant(id: string): Promise<Result<void, string>> {
     const result = await request<unknown>(
-        "/api/restaurants/" + encodeURIComponent(id),
-        "DELETE",
+        "/api/restaurants/" + encodeURIComponent(id) + "/remove",
+        "POST",
     );
 
     if (!result.ok) {
