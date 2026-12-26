@@ -219,20 +219,22 @@ class VennApp {
                 <input
                     name="preferredCuisines"
                     type="text"
+                                    list="cuisine-options"
                     placeholder="Japanese, Korean, Chinese"
                 />
             </div>
 
             <div class="diner-field">
                 <label>Maximum Price Level (1-4)</label>
-                <input
+                                <select
                     name="maxPriceLevel"
-                    type="number"
-                    min="1"
-                    max="4"
-                    value="3"
                     required
-                />
+                                >
+                                    <option value="1">1 · $ · Budget</option>
+                                    <option value="2">2 · $$ · Casual</option>
+                                    <option value="3" selected>3 · $$$ · Special</option>
+                                    <option value="4">4 · $$$$ · Fine dining</option>
+                                </select>
             </div>
 
             <div class="diner-field">
@@ -240,6 +242,7 @@ class VennApp {
                 <input
                     name="dietaryRestrictions"
                     type="text"
+                                    list="dietary-options"
                     placeholder="Vegetarian, Gluten-Free"
                 />
             </div>

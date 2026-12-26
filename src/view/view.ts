@@ -23,10 +23,24 @@ function pageIntro(kicker: string, title: string, description: string, badge: st
                 <h2>${escapeHtml(title)}</h2>
                 <p>${escapeHtml(description)}</p>
             </div>
-            <div class="intro-stamp" aria-hidden="true"><span>GOOD<br />TASTE</span><b>✳</b></div>
             <span class="intro-badge">${escapeHtml(badge)}</span>
         </section>
     `;
+}
+
+const cuisines = ["American", "Caribbean", "Chinese", "Greek", "Indian", "Italian", "Japanese", "Korean", "Mexican", "Middle Eastern", "Seafood", "Thai", "Vietnamese"];
+const dietaryChoices = ["Dairy-free", "Gluten-free", "Halal", "Kosher", "Nut-free", "Vegetarian", "Vegan"];
+
+function curatedList(id: string, options: string[]): string {
+    return `<datalist id="${id}">${options.map((option) => `<option value="${escapeHtml(option)}"></option>`).join("")}</datalist>`;
+}
+
+function priceOptions(selected?: number): string {
+    return [1, 2, 3, 4].map((level) => `<option value="${level}" ${selected === level ? "selected" : ""}>${level} · ${"$".repeat(level)}${[" · Budget", " · Casual", " · Special", " · Fine dining"][level - 1]}</option>`).join("");
+}
+
+function ratingOptions(selected?: number): string {
+    return [0, 1, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((rating) => `<option value="${rating}" ${selected === rating ? "selected" : ""}>${rating} / 5</option>`).join("");
 }
 
 /**
@@ -73,6 +87,8 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
         <section class="panel">
             <p class="eyebrow">ADD TO THE LIST</p><h2>Add a Restaurant</h2>
 
+            ${curatedList("cuisine-options", cuisines)}
+            ${curatedList("dietary-options", dietaryChoices)}
             <form data-form="add-restaurant">
                 <div>
                     <label for="restaurant-name">Restaurant name</label><br />
@@ -93,6 +109,7 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
                         id="restaurant-cuisines"
                         name="cuisines"
                         type="text"
+                        list="cuisine-options"
                         placeholder="Japanese, Korean, Chinese"
                         required
                     />
@@ -102,30 +119,22 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
 
                 <div>
                     <label for="restaurant-price">Price level (1-4)</label><br />
-                    <input
+                    <select
                         id="restaurant-price"
                         name="priceLevel"
-                        type="number"
-                        min="1"
-                        max="4"
-                        step="1"
                         required
-                    />
+                    ><option value="" disabled selected>Select price range</option>${priceOptions()}</select>
                 </div>
 
                 <br />
 
                 <div>
                     <label for="restaurant-rating">Rating (0-5)</label><br />
-                    <input
+                    <select
                         id="restaurant-rating"
                         name="rating"
-                        type="number"
-                        min="0"
-                        max="5"
-                        step="0.1"
                         required
-                    />
+                    ><option value="" disabled selected>Select rating</option>${ratingOptions()}</select>
                 </div>
 
                 <br />
@@ -136,6 +145,7 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
                         id="restaurant-dietary"
                         name="dietaryOptions"
                         type="text"
+                        list="dietary-options"
                         placeholder="Vegetarian, Vegan, Gluten-free"
                     />
                 </div>
@@ -189,6 +199,8 @@ export function renderGroups(groups: GroupData[]): string {
         <section class="panel">
             <h2>Create a Dining Group</h2>
 
+            ${curatedList("cuisine-options", cuisines)}
+            ${curatedList("dietary-options", dietaryChoices)}
             <form data-form="create-group">
                 <div class="group-name-field">
                     <label for="group-name">Group Name</label>
@@ -225,20 +237,17 @@ export function renderGroups(groups: GroupData[]): string {
                             <input
                                 name="preferredCuisines"
                                 type="text"
+                                list="cuisine-options"
                                 placeholder="Japanese, Korean, Chinese"
                             />
                         </div>
 
                         <div class="diner-field">
                             <label>Maximum Price Level (1-4)</label>
-                            <input
+                            <select
                                 name="maxPriceLevel"
-                                type="number"
-                                min="1"
-                                max="4"
-                                value="3"
                                 required
-                            />
+                            >${priceOptions(3)}</select>
                         </div>
 
                         <div class="diner-field">
@@ -246,6 +255,7 @@ export function renderGroups(groups: GroupData[]): string {
                             <input
                                 name="dietaryRestrictions"
                                 type="text"
+                                list="dietary-options"
                                 placeholder="Vegetarian, Gluten-Free"
                             />
                         </div>
@@ -287,20 +297,17 @@ export function renderGroupDetails(group: GroupData): string {
                     <input
                         name="preferredCuisines"
                         type="text"
+                        list="cuisine-options"
                         value="${escapeHtml(diner.preferredCuisines.join(", "))}"
                     />
                 </div>
 
                 <div class="preference-field">
                     <label>Maximum Price Level (1-4)</label>
-                    <input
+                    <select
                         name="maxPriceLevel"
-                        type="number"
-                        min="1"
-                        max="4"
-                        value="${diner.maxPriceLevel}"
                         required
-                    />
+                    >${priceOptions(diner.maxPriceLevel)}</select>
                 </div>
 
                 <div class="preference-field">
@@ -308,6 +315,7 @@ export function renderGroupDetails(group: GroupData): string {
                     <input
                         name="dietaryRestrictions"
                         type="text"
+                        list="dietary-options"
                         value="${escapeHtml(diner.dietaryRestrictions.join(", "))}"
                     />
                 </div>
@@ -322,6 +330,8 @@ export function renderGroupDetails(group: GroupData): string {
     return `
         ${pageIntro("GROUP SETTINGS", "Keep everyone’s taste in the mix.", "Fine-tune preferences together so the next pick feels right for the whole table.", `${group.diners.length} diners`)}
         <section class="panel">
+            ${curatedList("cuisine-options", cuisines)}
+            ${curatedList("dietary-options", dietaryChoices)}
             <button data-action="back-to-groups">
                 ← Back to Groups
             </button>
