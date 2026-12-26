@@ -15,6 +15,20 @@ function escapeHtml(value: string): string {
         .replaceAll("'", "&#39;");
 }
 
+function pageIntro(kicker: string, title: string, description: string, badge: string): string {
+    return `
+        <section class="page-intro">
+            <div class="intro-copy">
+                <p class="eyebrow">${escapeHtml(kicker)}</p>
+                <h2>${escapeHtml(title)}</h2>
+                <p>${escapeHtml(description)}</p>
+            </div>
+            <div class="intro-stamp" aria-hidden="true"><span>GOOD<br />TASTE</span><b>✳</b></div>
+            <span class="intro-badge">${escapeHtml(badge)}</span>
+        </section>
+    `;
+}
+
 /**
  * Renders the restaurant collection page.
  * 
@@ -45,6 +59,7 @@ export function renderRestaurants(restaurants: RestaurantData[]): string {
         `;
     
     return `
+        ${pageIntro("THE GROUP SHORTLIST", "A good night starts with a good pick.", "Keep everyone’s favorite flavors in one place, then let Venn help you meet in the middle.", `${restaurants.length} spots`)}
         <section class="panel">
             <div class="section-heading">
                 <div><p class="eyebrow">THE SHORTLIST</p><h2>Restaurant Collection</h2><p class="muted">Good options, all in one place.</p></div>
@@ -165,6 +180,7 @@ export function renderGroups(groups: GroupData[]): string {
         `;
 
     return `
+        ${pageIntro("YOUR PEOPLE", "Make room at the table.", "Add everyone’s tastes once. Venn will find the overlap when it’s time to choose.", `${groups.length} ${groups.length === 1 ? "group" : "groups"}`)}
         <section class="panel">
             <h2>Your Dining Groups</h2>
             ${groupList}
@@ -304,6 +320,7 @@ export function renderGroupDetails(group: GroupData): string {
     `).join("");
 
     return `
+        ${pageIntro("GROUP SETTINGS", "Keep everyone’s taste in the mix.", "Fine-tune preferences together so the next pick feels right for the whole table.", `${group.diners.length} diners`)}
         <section class="panel">
             <button data-action="back-to-groups">
                 ← Back to Groups
@@ -336,6 +353,7 @@ export function renderMatching(groups: GroupData[]): string {
     `).join("");
 
     return `
+        ${pageIntro("THE HAPPY MIDDLE", "One table. Everyone’s kind of night.", "Pick a group and we’ll rank the places that make the most people happy.", `${groups.length} groups ready`)}
         <section class="panel matching-panel">
             <h2>Find a Match</h2>
             <p class="muted">
@@ -440,6 +458,7 @@ export function renderMatches(matches: MatchData[]): string {
         `;
 
     return `
+        ${pageIntro("THE VERDICT", "Your table has options.", "Here are the spots with the strongest overlap across your group’s preferences.", `${matches.length} matches`)}
         <section class="panel matching-results-panel">
             <h2>Matching Results</h2>
             <p class="muted">
